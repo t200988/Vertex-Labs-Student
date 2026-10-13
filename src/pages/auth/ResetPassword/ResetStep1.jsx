@@ -5,23 +5,49 @@ import AuthLayout from "../../../components/auth/AuthLayout";
 import FormInput from "../../../components/auth/FormInput";
 import AuthButton from "../../../components/auth/AuthButton";
 
+import useForgetPassword from "../../../hooks/auth/useForgetPassword";
 import reset1Image from "../../../assets/auth/reset-1.png";
 
-const ResetStep1 = () => {
+function ResetStep1() {
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState(false);
+  const [serverError, setServerError] = useState("");
 
   const navigate = useNavigate();
+  const forgetPasswordMutation = useForgetPassword();
 
-  const handleContinue = () => {
-    if (email.trim() === "") {
+  async function handleContinue() {
+    const trimmedEmail = email.trim();
+
+    if (trimmedEmail === "") {
       setEmailError(true);
       return;
     }
 
     setEmailError(false);
-    navigate("/reset-password/step2");
-  };
+    setServerError("");
+
+    try {
+      const result = await forgetPasswordMutation.mutateAsync({
+        email: trimmedEmail,
+        baseUrl: `${window.location.origin}/reset-password/step2`,
+      });
+
+      if (result.data.success) {
+        navigate("/reset-password/step2", {
+          state: { email: trimmedEmail },
+        });
+      } else {
+        setServerError(result.data.message || "ارسال درخواست ناموفق بود.");
+      }
+    } catch (error) {
+      setServerError(
+        error.response?.data?.message ||
+          error.response?.data?.errors?.[0]?.msg ||
+          "ارسال درخواست انجام نشد. دوباره تلاش کنید.",
+      );
+    }
+  }
 
   return (
     <AuthLayout image={reset1Image}>
@@ -42,6 +68,7 @@ const ResetStep1 = () => {
             >
               <path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z" />
             </svg>
+
             <span>صفحه اصلی</span>
           </button>
         </div>
@@ -61,9 +88,11 @@ const ResetStep1 = () => {
         <div className="mt-[30px] w-full">
           <FormInput
             placeholder="ایمیل خود را وارد کنید"
+            type="email"
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
+              setServerError("");
 
               if (e.target.value.trim() !== "") {
                 setEmailError(false);
@@ -85,15 +114,35 @@ const ResetStep1 = () => {
               </svg>
             }
           />
+
+          {emailError && (
+            <p className="mt-2 text-xs text-red-500">
+              لطفاً ایمیل خود را وارد کنید.
+            </p>
+          )}
         </div>
+
+        {/* خطای دریافتی از سرور */}
+        {serverError && (
+          <p className="mt-3 text-sm text-red-500" role="alert">
+            {serverError}
+          </p>
+        )}
 
         {/* دکمه ارسال درخواست */}
         <div className="mt-[15px] w-full">
-          <AuthButton onClick={handleContinue}>ارسال درخواست</AuthButton>
+          <AuthButton
+            onClick={handleContinue}
+            disabled={forgetPasswordMutation.isPending}
+          >
+            {forgetPasswordMutation.isPending
+              ? "در حال ارسال..."
+              : "ارسال درخواست"}
+          </AuthButton>
         </div>
       </div>
     </AuthLayout>
   );
-};
+}
 
 export default ResetStep1;

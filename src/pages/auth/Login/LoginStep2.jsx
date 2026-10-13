@@ -1,47 +1,48 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import AuthLayout from "../../../components/auth/AuthLayout";
 import AuthButton from "../../../components/auth/AuthButton";
+
 import loginStep2Image from "../../../assets/auth/rejister-2.png";
 
-const LoginStep2 = () => {
-  const [code, setCode] = useState(["", "", "", "", ""]);
+function LoginStep2() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const email = location.state?.email || "";
+
+  const [code, setCode] = useState(["", "", "", "", "", ""]);
   const [error, setError] = useState(false);
 
-  const navigate = useNavigate();
-
-  const handleChange = (value, index) => {
+  function handleChange(value, index) {
     if (!/^\d?$/.test(value)) {
       return;
     }
 
     const newCode = [...code];
     newCode[index] = value;
+
     setCode(newCode);
+    setError(false);
 
     if (value !== "" && index < code.length - 1) {
       document.getElementById(`login-code-${index + 1}`)?.focus();
     }
-  };
+  }
 
-  const handleKeyDown = (e, index) => {
-    if (e.key === "Backspace") {
-      if (code[index] === "" && index > 0) {
-        const previousInput = document.getElementById(
-          `login-code-${index - 1}`,
-        );
+  function handleKeyDown(e, index) {
+    if (e.key === "Backspace" && code[index] === "" && index > 0) {
+      const newCode = [...code];
+      newCode[index - 1] = "";
 
-        previousInput?.focus();
+      setCode(newCode);
 
-        const newCode = [...code];
-        newCode[index - 1] = "";
-        setCode(newCode);
-      }
+      document.getElementById(`login-code-${index - 1}`)?.focus();
     }
-  };
+  }
 
-  const handleSubmit = () => {
+  function handleSubmit() {
     if (code.some((digit) => digit === "")) {
       setError(true);
       return;
@@ -49,9 +50,9 @@ const LoginStep2 = () => {
 
     setError(false);
 
-    // فعلاً اتصال به API نداریم.
-    alert("کد وارد شد؛ بررسی واقعی آن بعداً انجام می‌شود.");
-  };
+    // انتقال آزمایشی؛ تأیید واقعی کد هنوز پیاده‌سازی نشده است.
+    navigate("/");
+  }
 
   return (
     <AuthLayout image={loginStep2Image}>
@@ -70,10 +71,16 @@ const LoginStep2 = () => {
         </h1>
 
         <p className="mt-3 text-center text-[12px] text-[#333333]">
-          رمز یکبار مصرف ارسال شده را وارد کنید
+          کد یک‌بارمصرف ارسال‌شده را وارد کنید.
         </p>
 
-        <div dir="ltr" className="mt-8 flex justify-center gap-3">
+        {email && (
+          <p dir="ltr" className="mt-3 text-center text-sm text-gray-600">
+            {email}
+          </p>
+        )}
+
+        <div dir="ltr" className="mt-8 flex justify-center gap-2 sm:gap-3">
           {code.map((digit, index) => (
             <input
               key={index}
@@ -84,28 +91,24 @@ const LoginStep2 = () => {
               value={digit}
               onChange={(e) => handleChange(e.target.value, index)}
               onKeyDown={(e) => handleKeyDown(e, index)}
-              className="h-[55px] w-[55px] rounded-xl border-2 border-transparent bg-[#F3F3F3] text-center text-xl outline-none transition-colors focus:border-[#009E89]"
+              className="h-[45px] w-[45px] rounded-xl border-2 border-transparent bg-[#F3F3F3] text-center text-xl outline-none transition-colors focus:border-[#009E89] sm:h-[55px] sm:w-[55px]"
               aria-label={`رقم ${index + 1} کد ورود`}
             />
           ))}
         </div>
 
         {error && (
-          <p className="mt-2 text-right text-[10px] text-[#FF3838]">
-            پر کردن این فیلدها الزامی است!
+          <p className="mt-3 text-right text-xs text-[#FF3838]">
+            لطفاً تمام رقم‌های کد را وارد کنید.
           </p>
         )}
 
         <div className="mt-6">
-          <AuthButton onClick={handleSubmit}>تایید رمز یکبار مصرف</AuthButton>
+          <AuthButton onClick={handleSubmit}>تأیید کد یک‌بارمصرف</AuthButton>
         </div>
-
-        <p className="mt-5 text-center text-[11px] text-[#333333]" dir="ltr">
-          01:23
-        </p>
       </div>
     </AuthLayout>
   );
-};
+}
 
 export default LoginStep2;

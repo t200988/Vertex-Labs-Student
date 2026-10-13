@@ -6,6 +6,7 @@ import FormInput from "../../../components/auth/FormInput";
 import AuthButton from "../../../components/auth/AuthButton";
 import Loading from "../../../components/auth/Loading";
 import NotFound from "../../../components/auth/NotFound";
+import useLogin from "../../../hooks/auth/useLogin";
 
 import loginImage from "../../../assets/auth/login-image.png";
 
@@ -15,11 +16,14 @@ const Login = () => {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
 
   const [emailError, setEmailError] = useState(false);
   const [passwordError, setPasswordError] = useState(false);
+  const [serverError, setServerError] = useState("");
 
   const navigate = useNavigate();
+  const loginMutation = useLogin();
 
   const goToPage = (path) => {
     setLoading(true);
@@ -37,18 +41,38 @@ const Login = () => {
     }, 1500);
   };
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     const emailIsEmpty = email.trim() === "";
     const passwordIsEmpty = password.trim() === "";
 
     setEmailError(emailIsEmpty);
     setPasswordError(passwordIsEmpty);
+    setServerError("");
 
     if (emailIsEmpty || passwordIsEmpty) {
       return;
     }
 
-    // بعداً API لاگین را اینجا قرار می‌دهیم
+    try {
+      const response = await loginMutation.mutateAsync({
+        phoneOrGmail: email.trim(),
+        password,
+        rememberMe,
+      });
+
+      if (response.data?.success) {
+        navigate("/");
+      } else {
+        setServerError(
+          response.data?.message || "ورود ناموفق بود. اطلاعات را بررسی کنید.",
+        );
+      }
+    } catch (err) {
+      setServerError(
+        err.response?.data?.message ||
+          "ورود انجام نشد. اطلاعات واردشده را بررسی کنید.",
+      );
+    }
   };
 
   if (error) {
@@ -62,7 +86,6 @@ const Login = () => {
   return (
     <AuthLayout image={loginImage}>
       <div dir="rtl" className="w-full max-w-[400px]">
-        {/* صفحه اصلی */}
         <button
           type="button"
           onClick={() => goToPage("/")}
@@ -71,26 +94,20 @@ const Login = () => {
           <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 3 3 10v10a1 1 0 0 0 1 1h6v-6h4v6h6a1 1 0 0 0 1-1V10l-9-7Z" />
           </svg>
-
           <span className="text-sm font-bold">صفحه اصلی</span>
         </button>
 
-        {/* عنوان */}
         <h1 className="text-2xl font-bold text-[#009E89]">
           ورود به حساب کاربری
         </h1>
 
-        {/* ایمیل */}
         <div className="mt-6">
           <FormInput
             placeholder="ایمیل یا شماره تماس"
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
-
-              if (e.target.value.trim() !== "") {
-                setEmailError(false);
-              }
+              if (e.target.value.trim() !== "") setEmailError(false);
             }}
             error={emailError}
             icon={
@@ -106,7 +123,6 @@ const Login = () => {
           />
         </div>
 
-        {/* رمز عبور */}
         <div className="mt-8">
           <FormInput
             placeholder="رمز عبور"
@@ -114,10 +130,7 @@ const Login = () => {
             value={password}
             onChange={(e) => {
               setPassword(e.target.value);
-
-              if (e.target.value.trim() !== "") {
-                setPasswordError(false);
-              }
+              if (e.target.value.trim() !== "") setPasswordError(false);
             }}
             error={passwordError}
             icon={
@@ -133,12 +146,18 @@ const Login = () => {
           />
         </div>
 
-        {/* مرا به خاطر بسپار + فراموشی رمز */}
         <div className="mt-3 flex items-center justify-between">
           <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
-            <input type="checkbox" className="peer hidden" />
+            <input
+              type="checkbox"
+              checked={rememberMe}
+              onChange={(e) => setRememberMe(e.target.checked)}
+              className="peer hidden"
+            />
             <span className="flex h-6 w-6 items-center justify-center rounded-[10px] border-2 border-[#009E89] transition-colors duration-200 peer-checked:bg-[#009E89]">
-              <span className="text-xl font-bold text-white">✓</span>
+              {rememberMe && (
+                <span className="text-xl font-bold text-white">✓</span>
+              )}
             </span>
             مرا به خاطر بسپار
           </label>
@@ -152,13 +171,16 @@ const Login = () => {
           </button>
         </div>
 
-        {/* دکمه ورود */}
-        <AuthButton onClick={handleLogin}>ارسال کد یکبار مصرف</AuthButton>
+        {serverError && (
+          <p className="mt-3 text-sm text-red-600">{serverError}</p>
+        )}
 
-        {/* ثبت نام */}
+        <AuthButton onClick={handleLogin}>
+          {loginMutation.isPending ? "در حال ورود..." : "ورود به حساب کاربری"}
+        </AuthButton>
+
         <div className="mt-5 text-center text-sm">
           <span className="text-gray-600">حساب کاربری ندارید؟</span>
-
           <button
             type="button"
             onClick={() => goToPage("/register")}

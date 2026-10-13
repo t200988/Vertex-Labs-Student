@@ -1,20 +1,28 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+
 import AuthLayout from "../../../components/auth/AuthLayout";
 import FormInput from "../../../components/auth/FormInput";
 import AuthButton from "../../../components/auth/AuthButton";
-import { useState } from "react";
 import Loading from "../../../components/auth/Loading";
 import NotFound from "../../../components/auth/NotFound";
 
+import useSendVerifyMessage from "../../../hooks/auth/useSendVerifyMessage";
+
 import verify1Image from "../../../assets/auth/rejister-1.png";
 
-import { useNavigate } from "react-router-dom";
-
-const VerifyCodeStep1 = () => {
+function VerifyCodeStep1() {
   const navigate = useNavigate();
+  const sendVerifyMutation = useSendVerifyMessage();
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
 
-  const goToPage = (path) => {
+  const [email, setEmail] = useState("");
+  const [emailError, setEmailError] = useState(false);
+  const [serverError, setServerError] = useState("");
+
+  function goToPage(path) {
     setLoading(true);
     setError(false);
 
@@ -28,7 +36,38 @@ const VerifyCodeStep1 = () => {
       setLoading(false);
       navigate(path);
     }, 1500);
-  };
+  }
+
+  async function handleSendCode() {
+    const trimmedEmail = email.trim();
+    const isEmpty = trimmedEmail === "";
+
+    setEmailError(isEmpty);
+    setServerError("");
+
+    if (isEmpty) {
+      return;
+    }
+
+    try {
+      const result = await sendVerifyMutation.mutateAsync({
+        gmail: trimmedEmail,
+      });
+
+      if (result.data.success) {
+        navigate("/register/step2", {
+          state: { email: trimmedEmail },
+        });
+      } else {
+        setServerError(result.data.message || "ارسال کد تأیید ناموفق بود.");
+      }
+    } catch (error) {
+      setServerError(
+        error.response?.data?.message || "ارسال کد انجام نشد. دوباره تلاش کن.",
+      );
+    }
+  }
+
   if (error) {
     return <NotFound />;
   }
@@ -36,12 +75,14 @@ const VerifyCodeStep1 = () => {
   if (loading) {
     return <Loading />;
   }
+
   return (
     <AuthLayout image={verify1Image}>
       <div dir="rtl" className="w-full max-w-[400px]">
         {/* دکمه بازگشت */}
         <button
           type="button"
+          onClick={() => navigate("/login")}
           className="mb-10 flex items-center gap-2 text-sm font-bold text-[#006B85]"
         >
           <span>←</span>
@@ -54,13 +95,24 @@ const VerifyCodeStep1 = () => {
         </h1>
 
         <p className="mt-3 text-center text-sm text-gray-600">
-          وارد کردن شماره تماس برای ایجاد حساب کاربری
+          ایمیل خود را برای ایجاد حساب کاربری وارد کنید
         </p>
 
-        {/* شماره تماس */}
+        {/* ایمیل */}
         <div className="mt-8">
           <FormInput
-            placeholder="شماره تماس خود را وارد کنید"
+            placeholder="ایمیل خود را وارد کنید"
+            type="email"
+            value={email}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setServerError("");
+
+              if (e.target.value.trim() !== "") {
+                setEmailError(false);
+              }
+            }}
+            error={emailError}
             icon={
               <svg
                 width="18"
@@ -68,26 +120,44 @@ const VerifyCodeStep1 = () => {
                 viewBox="0 0 24 24"
                 fill="currentColor"
               >
-                <path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.24 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .57 3.6 1 1 0 0 1-.25 1Z" />
+                <path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Zm0 4-8 5-8-5V6l8 5 8-5v2Z" />
               </svg>
             }
           />
         </div>
 
+        {/* خطای سرور */}
+        {serverError && (
+          <p className="mt-3 text-sm text-red-500" role="alert">
+            {serverError}
+          </p>
+        )}
+
         {/* ارسال کد */}
-        <AuthButton onClick={() => goToPage("/register/step2")}>
-          ارسال کد یکبار مصرف
+        <AuthButton
+          onClick={handleSendCode}
+          disabled={sendVerifyMutation.isPending}
+        >
+          {sendVerifyMutation.isPending
+            ? "در حال ارسال..."
+            : "ارسال کد تأیید به ایمیل"}
         </AuthButton>
 
         {/* ورود به حساب */}
         <div className="mt-5 text-center text-sm">
           <span className="text-gray-600">حساب کاربری دارید؟</span>
 
-          <span className="mr-1 font-bold text-[#009E89]">وارد شوید</span>
+          <button
+            type="button"
+            onClick={() => navigate("/login")}
+            className="mr-1 font-bold text-[#009E89]"
+          >
+            وارد شوید
+          </button>
         </div>
       </div>
     </AuthLayout>
   );
-};
+}
 
 export default VerifyCodeStep1;
