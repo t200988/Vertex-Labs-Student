@@ -1,0 +1,119 @@
+@import "tailwindcss";
+@import "@heroui/styles";
+@custom-variant dark (&:where(.dark, .dark *));
+
+ @font-face {
+  font-family: "Estedad";
+  src: url("./assets/fonts/woff2/Estedad-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: bold;
+}
+@font-face {
+  font-family: "Estedad";
+  src: url("./assets/fonts/woff2/Estedad-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+}
+@theme {
+  --font-sans: "Estedad", sans-serif;
+  --text-body: 16px;
+  --text-titr: clamp(32px, 4vw, 48px);  
+  --text-heading: clamp(20px, 3vw, 35px);
+  --text-title: clamp(16px, 2vw, 24px);  
+ --text-subtitle: clamp(12px, 1.5vw, 16px);
+ --text-smalSubtitle: clamp(10px, 1.5vw, 14px); 
+}
+
+
+@keyframes cardsEnter {
+  from {
+    opacity: 0;
+    transform: translateX(100px) scale(0.95);
+    filter: blur(4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.cards-animation {
+  animation: cardsEnter 1.5s cubic-bezier(0.3, 1, 0.3, 1) both;
+}
+
+.cards-animation > *:nth-child(1) { animation-delay: 0ms; }
+.cards-animation > *:nth-child(2) { animation-delay: 100ms; }
+.cards-animation > *:nth-child(3) { animation-delay: 200ms; }
+.cards-animation > *:nth-child(4) { animation-delay: 300ms; }
+
+
+:root {
+  font-family: Arial, sans-serif;
+  color: #111;
+  background: #fff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  direction: rtl;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  font-family: "Estedad", sans-serif;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+:root {
+  /* Light color */ 
+  --bg-primary: #ffffff;
+  --text-primary: #1f2937;
+  --brand-primary: #008c78;
+}
+
+.dark {
+  /* Dark color */
+  --bg-primary: #111827;
+  --text-primary: #f9fafb;
+  --brand-primary: #008c78;
+}
+/* Global Dark Mode */
+.dark body {
+  background-color: #111827;
+  color: #f9fafb;
+}
+
+.dark :where(.bg-white, .bg-\[\#EEFFFC\]) {
+  background-color: #1f2937;
+}
+
+.dark :where(.text-black, .text-gray-900) {
+  color: #f9fafb;
+}
+.dark .text-\[\#353535\] {
+  color: #ffffff;
+}
+
+
+
+
+
