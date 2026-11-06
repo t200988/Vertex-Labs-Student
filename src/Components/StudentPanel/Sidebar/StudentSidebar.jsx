@@ -1,9 +1,12 @@
 // import React from 'react'
 import StudentSidebarItem from "../Sidebar/StudentSidebarItem";
-const StudentSidebar = () => {
+const StudentSidebar = ({ onNavigate, onLogoutClick }) => {
   return (
-    <div className="bg-gray-100 p-3 rounded-3xl w-75 mr-5">
-      <StudentSidebarItem />
+    <div className="bg-[#F3F4F6] p-3 rounded-3xl w-75 mr-5 h-full">
+      <StudentSidebarItem
+        onNavigate={onNavigate}
+        onLogoutClick={onLogoutClick}
+      />
     </div>
   );
 };

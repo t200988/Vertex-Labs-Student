@@ -5,7 +5,7 @@ import { Phone, Mail, UserRound, MessageCircle, PhoneCall } from "lucide-react";
 
 const ContactUs = () => {
   return (
-    <div className="min-h-screen bg-[#f3f3f3]">
+    <div className="min-h-screen">
       <Navbar />
 
       {/* بنر بالای صفحه */}
@@ -30,12 +30,12 @@ const ContactUs = () => {
           className="w-full min-w-0 text-right lg:w-[clamp(0px,44%,600px)] lg:shrink-0"
           dir="rtl"
         >
-          <h1 className="text-[clamp(24px,2.7vw,37px)] leading-[1.7] font-bold text-[#202020]">
+          <h1 className="text-[clamp(24px,2.7vw,37px)] leading-[1.7] font-bold text-black">
             به کمک نیاز دارید؟ ما اینجاییم! فرم زیر را پر کنید تا سریعاً با شما{" "}
             <span className="text-[#008F7A]">تماس بگیریم</span>
           </h1>
 
-          <p className="mt-4 text-[clamp(14px,1.45vw,20px)] leading-[2.05] font-normal text-[#202020]">
+          <p className="mt-4 text-[clamp(14px,1.45vw,20px)] leading-[2.05] font-normal text-black">
             ما اینجاییم تا به شما کمک کنیم بهترین تصمیم را بگیرید. اگر به دنبال
             خدمات حرفه‌ای، قیمت‌گذاری شفاف و پشتیبانی سریع هستید، کافیست فرم را
             تکمیل کنید تا کارشناسان ما در سریع‌ترین زمان ممکن با شما تماس
@@ -57,7 +57,7 @@ const ContactUs = () => {
 
               <span
                 dir="ltr"
-                className="break-all text-[clamp(15px,1.6vw,22px)] font-bold text-[#202020]"
+                className="break-all text-[clamp(15px,1.6vw,22px)] font-bold text-black]"
               >
                 011-123-45-678
               </span>
@@ -70,7 +70,7 @@ const ContactUs = () => {
 
               <span
                 dir="ltr"
-                className="break-all text-[clamp(13px,1.6vw,22px)] font-bold text-[#202020]"
+                className="break-all text-[clamp(13px,1.6vw,22px)] font-bold text-black"
               >
                 taha.m20.88.09@gmail.com
               </span>
@@ -85,7 +85,7 @@ const ContactUs = () => {
             onSubmit={(e) => e.preventDefault()}
           >
             {/* نام و نام خانوادگی */}
-            <div className="flex h-[54px] items-center gap-3 rounded-full bg-[#F3F4F6] px-5">
+            <div className="flex h-[54px] items-center gap-3 rounded-full bg-[#edeff1] px-5">
               <UserRound size={20} className="shrink-0 text-gray-500" />
               <input
                 type="text"
@@ -95,7 +95,7 @@ const ContactUs = () => {
             </div>
 
             {/* ایمیل */}
-            <div className="flex h-[54px] items-center gap-3 rounded-full bg-[#F3F4F6] px-5">
+            <div className="flex h-[54px] items-center gap-3 rounded-full bg-[#edeff1] px-5">
               <Mail size={20} className="shrink-0 text-gray-500" />
               <input
                 type="email"
@@ -105,7 +105,7 @@ const ContactUs = () => {
             </div>
 
             {/* شماره تماس */}
-            <div className="flex h-[54px] items-center gap-3 rounded-full bg-[#F3F4F6] px-5">
+            <div className="flex h-[54px] items-center gap-3 rounded-full bg-[#edeff1] px-5">
               <Phone size={20} className="shrink-0 text-gray-500" />
               <input
                 type="tel"
@@ -115,7 +115,7 @@ const ContactUs = () => {
             </div>
 
             {/* متن پیام */}
-            <div className="flex h-[100px] items-start gap-3 rounded-3xl bg-[#F3F4F6] px-5 py-4">
+            <div className="flex h-[100px] items-start gap-3 rounded-3xl bg-[#edeff1] px-5 py-4">
               <MessageCircle
                 size={20}
                 className="mt-1 shrink-0 text-gray-500"

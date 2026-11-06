@@ -3,7 +3,8 @@ import { Button } from "@heroui/react";
 function AppButton({ children, className = "", ...props }) {
   return (
     <Button
-      className={`text-heading font-bold rounded-full px-6 py-3 ${className}`}
+      variant="ghost"
+      className={`rounded-full px-6 py-3 text-heading font-bold ${className}`}
       {...props}
     >
       {children}

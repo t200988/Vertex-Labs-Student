@@ -1,12 +1,12 @@
-
 import { useQuery } from "@tanstack/react-query";
-import { getNewsById } from "../../Api/NewsDetailApi";
+import { getNewsDetail } from "../../Api/NewsDetailApi";
 
-const useNewsDetail = (id) => {
+const useNewsDetail = (newsId) => {
   return useQuery({
-    queryKey: ["newsDetail", id],
-    queryFn: () => getNewsById(id),
-    enabled: Boolean(id),
+    queryKey: ["newsDetail", newsId],
+    queryFn: () => getNewsDetail(newsId),
+    enabled: Boolean(newsId),
+    staleTime: 60000,
   });
 };
 

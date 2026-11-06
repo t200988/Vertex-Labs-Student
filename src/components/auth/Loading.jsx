@@ -1,35 +1,48 @@
+import { motion } from "motion/react";
+
 const Loading = () => {
   return (
     <div
       dir="rtl"
-      className="flex min-h-screen items-center justify-center bg-[#F2F2F2]"
+      className="fixed inset-0 z-[9999] flex min-h-screen items-center justify-center overflow-hidden bg-white"
     >
-      <div className="flex flex-col items-center">
-        {/* Loading Circle */}
-        <div className="relative h-20 w-20">
-          {/* حلقه بیرونی */}
-          <div className="absolute inset-0 rounded-full border-4 border-[#D9F3EF]" />
-
-          {/* حلقه متحرک */}
-          <div className="absolute inset-0 animate-spin rounded-full border-4 border-transparent border-t-[#009E89] border-r-[#009E89]" />
-
-          {/* دایره وسط */}
-          <div className="absolute inset-3 flex items-center justify-center rounded-full bg-white shadow-md">
-            <div className="h-3 w-3 animate-pulse rounded-full bg-[#009E89]" />
-          </div>
+      <div className="flex w-full max-w-[240px] flex-col items-center">
+        {/* Animated Logo */}
+        <div className="mb-8 flex h-16 items-center justify-center gap-2">
+          {[0, 1, 2].map((item) => (
+            <motion.div
+              key={item}
+              className="w-3 rounded-full bg-[#008F7A]"
+              animate={{
+                height: ["18px", "48px", "18px"],
+                opacity: [0.45, 1, 0.45],
+              }}
+              transition={{
+                duration: 0.9,
+                repeat: Infinity,
+                delay: item * 0.15,
+                ease: "easeInOut",
+              }}
+            />
+          ))}
         </div>
 
-        {/* متن */}
-        <p className="mt-5 text-sm font-bold text-[#006B85]">
-          در حال بارگذاری...
+        {/* Main Text */}
+        <motion.h2
+          className="text-2xl font-black tracking-wide text-[#008F7A]"
+          animate={{ opacity: [0.65, 1, 0.65] }}
+          transition={{
+            duration: 2,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+        >
+          لَس هاده
+        </motion.h2>
+
+        <p className="mt-2 text-xs font-medium tracking-[3px] text-gray-400">
+          PLEASE WAIT
         </p>
-
-        {/* نقطه‌های متحرک */}
-        <div className="mt-2 flex gap-1">
-          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#009E89]" />
-          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#009E89] [animation-delay:150ms]" />
-          <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#009E89] [animation-delay:300ms]" />
-        </div>
       </div>
     </div>
   );

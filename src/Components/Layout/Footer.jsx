@@ -8,18 +8,18 @@ import { Link } from "react-router-dom";
 const Footer = () => {
   return (
     <section
-      className="w-full bg-[#008C78] px-6 pt-12 text-white mt-15 rounded-t-3xl"
+      className="mt-15 w-full rounded-tl-[55px] rounded-tr-[55px] bg-[#008C78] px-6 pt-12 text-white"
       dir="rtl"
     >
-      <div className="mx-auto max-w-312.5">
+      <div className="mx-auto w-full max-w-[1428px]">
         {/* Newsletter */}
-        <div className="mb-10 flex flex-col items-center justify-between gap-8 rounded-[25px] bg-[#064B4A] px-8 py-10 lg:flex-row">
+        <div className="mb-8 flex min-h-[228px] flex-col items-center justify-between gap-8 rounded-tl-[35px] rounded-br-[35px] bg-[#005e50] px-12 py-12 lg:flex-row">
           <div className="w-full text-center min-[1020px]:w-1/2 min-[1020px]:text-right">
-            <span className="block text-title font-bold leading-relaxed text-white ">
+            <span className="block text-[34px] font-bold leading-[1.8] text-white">
               از جدیدترین اخبار و دوره های برنامه ‌نویسی باخبر شوید
             </span>
 
-            <h1 className="mt-3 text-subtitle font-normal leading-7 text-gray-300">
+            <h1 className="mt-3 text-[13px] font-normal leading-7 text-gray-300">
               عضویت در خبرنامه‌ی وب‌سایت برنامه‌نویسی برای اطلاع از مقالات،
               دوره‌ها و تخفیف‌ها.
             </h1>
@@ -28,9 +28,9 @@ const Footer = () => {
           {/* Register */}
           <div
             dir="ltr"
-            className="mt-5 -translate-y-10 flex h-12 w-full max-w-95 items-center overflow-hidden rounded-full bg-white"
+            className="mt-5 -translate-y-10 flex h-12 w-full max-w-95 items-center overflow-hidden rounded-full bg-white border-3 border-[#008C78]"
           >
-            <button className="h-12 w-20 shrink-0 rounded-full bg-[#008C78] text-[14px] font-bold text-white transition hover:bg-[#006f60]">
+            <button className=" mr-[10px] h-13 w-25 shrink-0 rounded-full bg-[#008C78] text-[14px] font-bold text-white transition hover:bg-[#006f60]">
               ثبت نام
             </button>
 
@@ -44,10 +44,12 @@ const Footer = () => {
         </div>
 
         {/* Footer Columns */}
-        <div className="grid grid-cols-1 gap-8 py-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-8 py-0 sm:grid-cols-2 lg:grid-cols-4">
           {/* تخصص‌ها */}
-          <div className="rounded-[20px] bg-[#064B4A] p-7">
-            <h1 className="mb-6 text-[18px] font-bold">تخصص‌ها</h1>
+          <div className="h-[375px] rounded-tl-[35px] rounded-br-[35px] bg-[#005e50] p-12">
+            <h1 className="mb-5 border-b border-[#008C78] pb-4 text-[18px] font-bold">
+              تخصص‌ها
+            </h1>
 
             <div className="space-y-4 text-[14px] text-gray-100">
               <h2>HTML & CSS</h2>
@@ -60,8 +62,10 @@ const Footer = () => {
           </div>
 
           {/* درباره ما */}
-          <div className="rounded-[20px] bg-[#064B4A] p-7">
-            <h1 className="mb-6 text-[18px] font-bold">درباره ما</h1>
+          <div className="h-[375px] rounded-tl-[35px] rounded-br-[35px] bg-[#005e50] p-12">
+            <h1 className="mb-5 border-b border-[#008C78] pb-4 text-[18px] font-bold">
+              درباره ما
+            </h1>
 
             <div className="space-y-4 text-[14px] text-gray-100">
               <h2>اخبار</h2>
@@ -69,7 +73,7 @@ const Footer = () => {
               <Link to="/contactus">
                 <h2>تماس با ما</h2>
               </Link>
-              <h2>مرکز اعتماد</h2>
+              <h2 className="mt-5">مرکز اعتماد</h2>
               <h2>قوانین استفاده</h2>
               <h2>سیاست امنیت</h2>
               <h2>حریم خصوصی</h2>
@@ -77,8 +81,10 @@ const Footer = () => {
           </div>
 
           {/* حوزه‌های کاربردی */}
-          <div className="rounded-[20px] bg-[#064B4A] p-7">
-            <h1 className="mb-6 text-[18px] font-bold">حوزه‌های کاربردی</h1>
+          <div className="h-[375px] rounded-tl-[35px] rounded-br-[35px] bg-[#005e50] p-12">
+            <h1 className="mb-5 border-b border-[#008C78] pb-4 text-[18px] font-bold">
+              حوزه‌های کاربردی
+            </h1>
 
             <div className="space-y-4 text-[14px] text-gray-100">
               <h2>فرانت‌اند</h2>
@@ -92,8 +98,10 @@ const Footer = () => {
           </div>
 
           {/* آموزش و پشتیبانی */}
-          <div className="rounded-[20px] bg-[#064B4A] p-7">
-            <h1 className="mb-6 text-[18px] font-bold">آموزش و پشتیبانی</h1>
+          <div className="h-[375px] rounded-tl-[35px] rounded-br-[35px] bg-[#005e50] p-12">
+            <h1 className="mb-5 border-b border-[#008C78] pb-4 text-[18px] font-bold">
+              آموزش و پشتیبانی
+            </h1>
 
             <div className="space-y-4 text-[14px] text-gray-100">
               <h2>رویدادها</h2>
@@ -110,7 +118,7 @@ const Footer = () => {
           className="flex flex-col-reverse items-center justify-between gap-6 border-t border-white/20 py-6 md:flex-row"
         >
           {/* Social Icons */}
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-5 mt-5 h-20">
             <img
               src={Vector3}
               alt=""

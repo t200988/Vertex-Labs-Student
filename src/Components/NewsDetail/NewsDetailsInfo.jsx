@@ -1,78 +1,75 @@
-const NewsDetailsInfo = () => {
+const NewsDetailsInfo = ({ news }) => {
+  let content = { blocks: [] };
+  let plainText = "";
+
+  try {
+    const parsed = JSON.parse(news?.describe || "");
+
+    if (Array.isArray(parsed?.blocks)) {
+      content = parsed;
+    } else {
+      plainText = news?.describe || "";
+    }
+  } catch {
+    plainText = news?.describe || "";
+  }
+
   return (
     <div className="w-full min-w-0">
-      <h1 className="text-[clamp(18px,2vw,24px)] font-bold leading-relaxed text-[#1E1E1E]">
-        اسکریپت چیست و چه کاربردی در برنامه‌نویسی دارد؟
-      </h1>
+      {/* نمایش متن ساده */}
+      {plainText && (
+        <p className="mt-5 whitespace-pre-line text-[clamp(13px,1.2vw,15px)] leading-8 text-[#757474]">
+          {plainText}
+        </p>
+      )}
 
-      <p className="mt-5 text-[clamp(13px,1.2vw,15px)] leading-8 text-[#757474]">
-        برنامه‌های ساده و کوتاهی که برای خودکارسازی انجام برخی از وظایف نوشته
-        می‌شود در دنیای برنامه‌نویسی اسکریپت نام دارد. برخلاف برنامه‌های بزرگ و
-        پیچیده، با این ابزار اغلب به‌سرعت نوشته و اجرا می‌شوند و نیازی به
-        کامپایل ندارند. اسکریپت‌ها در زمینه‌های مختلفی مانند وب، سیستم‌عامل‌ها،
-        پردازش داده‌ها یا اتوماسیون وظایف کاربردی هستند. اگر با آموزش
-        برنامه‌نویسی آشنایی داشته باشید، احتمالاً با اسکریپت‌نویسی نیز برخورد
-        کرده‌اید. در ادامه این مقاله از مجله سبزلرن قصد داریم شما را با جزئیات
-        بیشتری آشنا کنیم.
-      </p>
+      {/* نمایش پیام در صورت نبود محتوا */}
+      {content.blocks.length === 0 && !plainText && (
+        <p className="mt-5 text-center text-gray-500">
+          محتوایی برای این خبر ثبت نشده است.
+        </p>
+      )}
 
-      <h2 className="mt-8 text-[clamp(18px,2vw,24px)] font-bold leading-relaxed text-[#1E1E1E]">
-        کد اسکریپت چیست؟
-      </h2>
+      {/* نمایش محتوای Editor.js */}
+      {content.blocks.map((block) => (
+        <div key={block.id}>
+          {block.type === "header" && (
+            <h2 className="mt-8 text-[clamp(18px,2vw,24px)] font-bold leading-relaxed text-[#1E1E1E]">
+              {block.data.text}
+            </h2>
+          )}
 
-      <p className="mt-5 text-[clamp(13px,1.2vw,15px)] leading-8 text-[#757474]">
-        کد اسکریپت (script) مجموعه‌ای از دستورالعمل‌ها یا فرمان‌هایی است که به
-        زبان‌های اسکریپت‌نویسی مانند JavaScript، Python، Perl یا Bash نوشته
-        می‌شود و معمولاً توسط یک مفسر اجرا می‌شود. این کدها برای خودکارسازی
-        وظایف، ایجاد تعامل در صفحات وب، پردازش داده‌ها یا کنترل عملکرد
-        سیستم‌عامل استفاده می‌شوند.
-      </p>
+          {block.type === "paragraph" && (
+            <p className="mt-5 text-[clamp(13px,1.2vw,15px)] leading-8 text-[#757474]">
+              {block.data.text}
+            </p>
+          )}
 
-      <h2 className="mt-8 text-[clamp(18px,2vw,24px)] font-bold leading-relaxed text-[#1E1E1E]">
-        مهم‌ترین کاربردهای اسکریپت‌نویسی
-      </h2>
+          {block.type === "list" && (
+            <ul className="mt-5 list-disc space-y-3 pr-6 text-[clamp(13px,1.2vw,15px)] leading-8 text-[#757474]">
+              {block.data.items?.map((item, index) => (
+                <li key={index}>
+                  {typeof item === "string" ? item : item.content}
+                </li>
+              ))}
+            </ul>
+          )}
 
-      <p className="mt-5 text-[clamp(13px,1.2vw,15px)] leading-8 text-[#757474]">
-        اسکریپت‌نویسی برای خودکارسازی مراحل تکراری و وقت‌گیر کاربرد دارد.
-        مهم‌ترین کاربردهای آن عبارت‌اند از:
-      </p>
+          {block.type === "quote" && (
+            <blockquote className="mt-6 border-r-4 border-gray-300 pr-4">
+              <p className="text-[clamp(13px,1.2vw,15px)] leading-8 text-[#555]">
+                {block.data.text}
+              </p>
 
-      <p className="mt-3 text-[clamp(13px,1.2vw,15px)] leading-8 text-[#757474]">
-        اتوماسیون وظایف تکراری: اسکریپت‌ها برای خودکارسازی کارهایی مانند
-        پشتیبان‌گیری، انتقال فایل، نصب نرم‌افزار یا مدیریت سیستم مفید هستند.
-      </p>
-
-      <p className="mt-3 text-[clamp(13px,1.2vw,15px)] leading-8 text-[#757474]">
-        مدیریت سیستم و شبکه: مدیران سیستم از اسکریپت‌های Bash و PowerShell برای
-        مدیریت کاربران، نظارت بر منابع و اجرای خودکار دستورات استفاده می‌کنند.
-      </p>
-
-      <p className="mt-3 text-[clamp(13px,1.2vw,15px)] leading-8 text-[#757474]">
-        تحلیل داده و یادگیری ماشین: پایتون با کتابخانه‌هایی مانند Pandas و NumPy
-        برای پردازش و تحلیل داده و اجرای مدل‌های یادگیری ماشین کاربرد دارد.
-      </p>
-
-      <p className="mt-3 text-[clamp(13px,1.2vw,15px)] leading-8 text-[#757474]">
-        تست نرم‌افزار: اسکریپت‌ها برای تست‌های خودکار در فرآیند توسعه نرم‌افزار
-        به کار می‌روند.
-      </p>
-
-      <p className="mt-3 text-[clamp(13px,1.2vw,15px)] leading-8 text-[#757474]">
-        برنامه‌نویسی بازی و چندرسانه‌ای: در موتورهایی مانند Unity و Unreal از
-        اسکریپت‌ها برای کنترل رفتار کاراکترها و تعاملات کاربر استفاده می‌شود.
-      </p>
-
-      <h2 className="mt-8 text-[clamp(18px,2vw,24px)] font-bold leading-relaxed text-[#1E1E1E]">
-        تفاوت زبان‌های برنامه‌نویسی و زبان‌های اسکریپت‌نویسی چیست؟
-      </h2>
-
-      <p className="mt-5 text-[clamp(13px,1.2vw,15px)] leading-8 text-[#757474]">
-        تفاوت اصلی آن‌ها در نحوه اجرا و هدف استفاده است. زبان‌هایی مانند C و C++
-        معمولاً کامپایل می‌شوند، اما زبان‌هایی مانند JavaScript و Python اغلب
-        توسط محیط اجرا یا مفسر اجرا می‌شوند. اسکریپت‌ها برای توسعه سریع و
-        خودکارسازی وظایف مناسب‌اند، در حالی که برنامه‌های بزرگ می‌توانند از
-        روش‌های کامپایل‌شونده یا مفسری استفاده کنند.
-      </p>
+              {block.data.caption && (
+                <span className="mt-3 block text-sm text-gray-500">
+                  {block.data.caption}
+                </span>
+              )}
+            </blockquote>
+          )}
+        </div>
+      ))}
     </div>
   );
 };

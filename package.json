@@ -1,9 +1,5 @@
 {
-<<<<<<< HEAD
   "name": "vertex-labs-project",
-=======
-  "name": "final-task",
->>>>>>> e4815128aebeae99fb4b2a0d2af3baac654e7012
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -14,36 +10,31 @@
     "preview": "vite preview"
   },
   "dependencies": {
-<<<<<<< HEAD
-    "@gravity-ui/icons": "^2.22.1",
-    "@heroui/react": "^3.2.6",
-    "@tailwindcss/vite": "^4.3.3",
-    "@tanstack/react-query": "^5.104.2",
-    "axios": "^1.20.0",
-    "lucide-react": "^1.52.0",
-=======
+    "@gravity-ui/icons": "^2.23.0",
     "@heroui/react": "^3.2.6",
     "@heroui/styles": "^3.2.6",
     "@tailwindcss/vite": "^4.3.3",
-    "@tanstack/react-query": "^5.104.1",
+    "@tanstack/react-query": "^5.104.4",
     "axios": "^1.20.0",
-    "lucide-react": "^1.55.0",
->>>>>>> e4815128aebeae99fb4b2a0d2af3baac654e7012
+    "formik": "^2.4.9",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^1.52.0",
+    "motion": "^14.10.1",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
+    "react-icons": "^5.7.0",
+    "react-leaflet": "^5.0.0",
     "react-router-dom": "^7.18.4",
+    "sonner": "^2.0.8",
     "swiper": "^14.3.0",
-    "tailwindcss": "^4.3.3"
+    "tailwindcss": "^4.3.3",
+    "yup": "^1.7.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
-<<<<<<< HEAD
-    "@vitejs/plugin-react": "^6.1.2",
-=======
-    "@vitejs/plugin-react": "^6.1.1",
->>>>>>> e4815128aebeae99fb4b2a0d2af3baac654e7012
+    "@vitejs/plugin-react": "^6.2.1",
     "eslint": "^10.10.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.6",

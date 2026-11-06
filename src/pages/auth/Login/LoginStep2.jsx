@@ -4,7 +4,9 @@ import { useLocation, useNavigate } from "react-router-dom";
 import AuthLayout from "../../../components/auth/AuthLayout";
 import AuthButton from "../../../components/auth/AuthButton";
 
-import loginStep2Image from "../../../assets/auth/rejister-2.png";
+import loginStep2Image from "../../../assets/Images/Auth/rejister-2.png";
+
+import ThemeToggle from "../../../Components/Common/ThemeToggle"
 
 function LoginStep2() {
   const navigate = useNavigate();
@@ -56,7 +58,10 @@ function LoginStep2() {
 
   return (
     <AuthLayout image={loginStep2Image}>
-      <div dir="rtl" className="w-full max-w-[400px]">
+      <div dir="rtl" className="w-full max-w-100">
+        <div className="">
+          <ThemeToggle />
+        </div>
         <button
           type="button"
           onClick={() => navigate("/login")}
@@ -75,7 +80,7 @@ function LoginStep2() {
         </p>
 
         {email && (
-          <p dir="ltr" className="mt-3 text-center text-sm text-gray-600">
+          <p dir="ltr" className="mt-3 text-center text-sm text-[#848484]">
             {email}
           </p>
         )}
@@ -91,7 +96,7 @@ function LoginStep2() {
               value={digit}
               onChange={(e) => handleChange(e.target.value, index)}
               onKeyDown={(e) => handleKeyDown(e, index)}
-              className="h-[45px] w-[45px] rounded-xl border-2 border-transparent bg-[#F3F3F3] text-center text-xl outline-none transition-colors focus:border-[#009E89] sm:h-[55px] sm:w-[55px]"
+              className="h-11.25 w-11.25 rounded-xl border-2 border-transparent bg-[#F3F3F3] text-center text-xl outline-none transition-colors focus:border-[#009E89] sm:h-13.75 sm:w-13.75"
               aria-label={`رقم ${index + 1} کد ورود`}
             />
           ))}

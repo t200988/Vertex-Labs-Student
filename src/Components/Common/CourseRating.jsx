@@ -6,16 +6,34 @@ const CourseRating = ({ rating }) => {
         رضایت کاربران از خبر
       </h1>
       <div className="flex items-center gap-1">
-        <div className="flex items-center justify-center gap-1 translate-y-6">
-          {[5, 4, 3, 2, 1].map((star) => (
-            <Star
+        {[5, 4, 3, 2, 1].map((star) => {
+          const fillPercentage = Math.min(
+            100,
+            Math.max(0, (rating - star + 1) * 100),
+          );
+
+          return (
+            <div
+              dir="ltr"
               key={star}
-              size={26}
-              fill={star <= rating ? "#F5B301" : "none"}
-              color={star <= rating ? "#F5B301" : "#D1D5DB"}
-            />
-          ))}
-        </div>
+              className="relative top-1 h-[26px] w-[26px]"
+            >
+              <Star size={26} color="#D1D5DB" fill="#D1D5DB" />
+
+              <div
+                className="absolute inset-0 overflow-hidden"
+                style={{ width: `${fillPercentage}%` }}
+              >
+                <Star
+                  size={26}
+                  color="#F5B301"
+                  fill="#F5B301"
+                  className="max-w-none"
+                />
+              </div>
+            </div>
+          );
+        })}
       </div>
       <h2 className="font-normal text-subtitle text-[#848484] text-left">
         {rating} امتیاز

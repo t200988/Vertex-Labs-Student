@@ -1,9 +1,10 @@
 // import React from 'react'
 import AppButton from "../Common/AppButton";
 import Group91 from "../../assets/Images/Group 91.png";
+import { ArrowUpLeftIcon } from "lucide-react";
 const Exprience = () => {
   return (
-    <section className="w-full bg-white mt-40">
+    <section className="w-ful mt-40">
       <div className="mx-auto flex max-w-7xl flex-col-reverse items-center gap-8 px-4 py-8 md:flex-row md:gap-6 md:px-6 md:py-1">
         <div className="w-full md:1/2 text-right">
           <h1 className="text-heading font-bold leading-[1.6]">
@@ -17,7 +18,8 @@ const Exprience = () => {
             داشته باشی. به جمع مدرسین ما بپیوند و بخشی از آینده‌ی برنامه‌نویسان
             تازه‌کار باش.
           </p>
-          <AppButton className="mt-5 w-full justify-center text-subtitle bg-[#005B77] text-white md:w-auto"> به جمع اساتید بپیوندید </AppButton>
+          <AppButton className="mt-5 w-full h-11 justify-center text-subtitle bg-[#005B77] text-white md:w-auto"> به جمع اساتید بپیوندید             <ArrowUpLeftIcon size={50} strokeWidth={4} className="h-5! w-5! font-bold" />
+</AppButton>
         </div>
 
         <img src={Group91} 

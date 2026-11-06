@@ -1,5 +1,7 @@
 import Navbar from "../Components/Layout/Navbar";
 import Footer from "../Components/Layout/Footer";
+import AppButton from "../Components/Common/AppButton";
+import { ChevronDown, Check } from "lucide-react";
 import {
   ChevronUp,
   Search,
@@ -14,14 +16,14 @@ import {
   Checkbox,
   CheckboxGroup,
   Slider,
-  Select,
 } from "@heroui/react";
 import { Calendar } from "@gravity-ui/icons";
 import { useState } from "react";
 import CourseCards from "../Components/Landing/CourseCards";
-import AppButton from "../Components/Common/AppButton";
 import useCourses from "../hooks/Courses/useCourses";
 import { parseDate } from "@internationalized/date";
+import { toast } from "sonner";
+import BackToTop from "../Components/Common/BackToTop";
 
 const normalizeDate = (date) => {
   if (!date) return "";
@@ -45,7 +47,7 @@ const FilterTitle = ({ title, filter, isOpen, toggleFilter }) => (
     aria-expanded={isOpen}
     className="flex w-full items-center justify-between gap-3 text-right"
   >
-    <span className="text-base font-semibold text-[#202020]">{title}</span>
+    <span className="text-base font-semibold text-black">{title}</span>
 
     <ChevronUp
       size={20}
@@ -79,6 +81,120 @@ const FilterCard = ({
   </div>
 );
 
+const CourseSkeleton = () => {
+  return (
+    <div className="flex h-110 min-h-90 w-full flex-col overflow-hidden rounded-3xl border border-gray-200 bg-white opacity-60 shadow-sm blur-[0.5px]">
+      {/* تصویر دوره */}
+      <div className="h-55 w-full skeleton-shimmer" />
+
+      <div className="relative z-10 -mt-8 flex flex-1 flex-col rounded-t-[28px] bg-white px-5 pb-4 pt-5">
+        {/* عنوان */}
+        <div className="mt-2 h-5 w-3/4 rounded-md skeleton-shimmer" />
+
+        {/* توضیحات */}
+        <div className="mt-4 space-y-3">
+          <div className="h-3 w-full rounded-md skeleton-shimmer" />
+          <div className="h-3 w-full rounded-md skeleton-shimmer" />
+          <div className="h-3 w-2/3 rounded-md skeleton-shimmer" />
+        </div>
+
+        {/* مدرس و سطح دوره */}
+        <div className="mt-auto flex items-center justify-between gap-3 pt-5">
+          <div className="h-4 w-24 rounded-md skeleton-shimmer" />
+          <div className="h-4 w-20 rounded-md skeleton-shimmer" />
+        </div>
+
+        {/* امتیاز و قیمت */}
+        <div className="mt-5 flex items-end justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <div className="h-4 w-4 rounded-full skeleton-shimmer" />
+            <div className="h-4 w-8 rounded-md skeleton-shimmer" />
+            <div className="h-3 w-14 rounded-md skeleton-shimmer" />
+          </div>
+
+          <div className="flex flex-col items-end gap-2">
+            <div className="h-3 w-10 rounded-md skeleton-shimmer" />
+            <div className="h-5 w-28 rounded-md skeleton-shimmer" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const CoursesError = ({ onRetry, isFetching }) => {
+  return (
+    <section
+      dir="rtl"
+      className="col-span-full mt-5 flex w-full flex-col items-center gap-3 py-10 text-center"
+    >
+      <h3 className="text-lg font-bold text-red-500">
+        دریافت دوره‌ها با مشکل مواجه شد!
+      </h3>
+
+      <p className="text-sm text-gray-500">
+        لطفاً اتصال اینترنت خود را بررسی کنید.
+      </p>
+
+      <AppButton onClick={onRetry} disabled={isFetching}>
+        {isFetching ? "در حال تلاش..." : "تلاش مجدد"}
+      </AppButton>
+    </section>
+  );
+};
+
+const SortDropdown = ({ value, onChange, options, width = "w-32" }) => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const selectedOption = options.find((option) => option.value === value);
+
+  return (
+    <div
+      className={`relative ${width} rounded-xl border border-gray-300 bg-white`}
+    >
+      <button
+        type="button"
+        onClick={() => setIsOpen((prev) => !prev)}
+        className="flex h-10 w-full cursor-pointer items-center justify-between rounded-xl px-3 text-sm text-[#848484] transition-colors hover:bg-gray-50"
+        aria-expanded={isOpen}
+      >
+        <span>{selectedOption?.label}</span>
+
+        <ChevronDown
+          size={16}
+          className={`transition-transform duration-200 ${
+            isOpen ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+      {isOpen && (
+        <div className="absolute right-0 top-full z-50 mt-2 w-full overflow-hidden rounded-xl border border-gray-100 bg-white p-1.5 shadow-lg shadow-black/5 animate-in fade-in slide-in-from-top-1 duration-200">
+          {options.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => {
+                onChange(option.value);
+                setIsOpen(false);
+              }}
+              className={`flex w-full cursor-pointer items-center justify-between rounded-lg px-3 py-2.5 text-right text-sm transition-colors ${
+                value === option.value
+                  ? "bg-[#008F7A]/10 font-semibold text-[#008F7A]"
+                  : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+              }`}
+            >
+              {option.label}
+
+              {value === option.value && (
+                <Check size={15} className="text-[#008F7A]" />
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
 const Course = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [viewMode, setViewMode] = useState("grid");
@@ -102,9 +218,11 @@ const Course = () => {
   const [selectedTechnologies, setSelectedTechnologies] = useState([]);
   const [priceRange, setPriceRange] = useState([20, 80]);
 
+  // تعداد دوره در هر صفحه
   const cardsPerPage = rowsPerPage;
 
-  const { data, isLoading, isError } = useCourses(
+  // دریافت دوره‌ها از API با صفحه‌بندی
+  const { data, isLoading, isError, refetch, isFetching } = useCourses(
     currentPage,
     cardsPerPage,
     searchQuery,
@@ -113,6 +231,7 @@ const Course = () => {
   const allCourses = data?.courseFilterDtos ?? [];
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
+  // فیلترهای دوره
   const courses = allCourses.filter((course) => {
     const matchesTeacher =
       selectedTeachers.length === 0 ||
@@ -159,10 +278,13 @@ const Course = () => {
     );
   });
 
-  const totalCards = normalizedQuery ? courses.length : (data?.totalCount ?? 0);
+  // تعداد کل دوره‌ها از API
+  const totalCards = data?.totalCount ?? 0;
 
-  const totalPages = Math.ceil(totalCards / cardsPerPage);
+  // تعداد صفحات
+  const totalPages = Math.ceil(totalCards / rowsPerPage);
 
+  // مرتب‌سازی دوره‌های دریافت‌شده
   const sortedCourses = [...courses].sort((a, b) => {
     if (sortBy === "newest") {
       return new Date(b.startTime || 0) - new Date(a.startTime || 0);
@@ -183,6 +305,7 @@ const Course = () => {
     return 0;
   });
 
+  const resultsCount = courses.length;
   const toggleFilter = (filter) => {
     setIsOpen((prev) => ({
       ...prev,
@@ -190,20 +313,32 @@ const Course = () => {
     }));
   };
 
+  // JSX فعلی صفحه از return به بعد
+
   return (
-    <div className="relative min-h-screen bg-[#f3f3f3]">
+    <div className="relative min-h-screen">
       <Navbar />
+      <nav className="text-smalSubtitle font-normal text-[#008C78] flex justify-center mt-15">
+        {/* <Link to="/">صفحه اصلی</Link> */}
+        <span className="mx-1">صفحه اصلی /</span>
+
+        {/* <Link to="/courses">دوره‌ها</Link> */}
+        <span className="mx-1">دوره های آموزشی</span>
+      </nav>
 
       {/* عنوان صفحه */}
-      <div className="mx-auto max-w-7xl px-4 py-10">
-        <h1 className="text-center text-[clamp(24px,3vw,32px)] font-bold text-[#202020]">
+      <div className="mx-auto flex gap-1 justify-center max-w-7xl px-4 py-10">
+        <h1 className="text-center text-[clamp(24px,3vw,32px)] font-bold text-black">
           دوره های آموزشی
         </h1>
+        <h2 className="font-normal text-[#848484] text-subtitle mt-3">
+          ({resultsCount} نتیجه)
+        </h2>
       </div>
 
       {/* جستجو و مرتب‌سازی */}
-      <div className="mx-auto flex max-w-[1500px] flex-col gap-4 px-[clamp(16px,4vw,50px)] lg:flex-row-reverse lg:items-center">
-        <div className="flex h-12 w-full items-center gap-3 rounded-xl bg-white px-4 shadow-sm lg:order-1 lg:max-w-[280px]">
+      <div className="mx-auto flex max-w-375 flex-col gap-4 px-[clamp(16px,4vw,50px)] lg:flex-row-reverse lg:items-center">
+        <div className="flex h-12 w-full items-center gap-3 rounded-xl bg-white px-4 shadow-sm lg:order-1 lg:max-w-70">
           <Search size={20} className="shrink-0 text-gray-500" />
 
           <input
@@ -224,39 +359,32 @@ const Course = () => {
           dir="rtl"
           className="flex min-w-0 flex-1 flex-wrap items-center gap-3 rounded-2xl bg-white p-3 sm:p-4"
         >
-          <h2 className="text-sm text-[#202020]">مرتب سازی بر اساس:</h2>
+          <h2 className="text-sm text-black">مرتب سازی بر اساس:</h2>
 
-          <div className="rounded-xl border border-gray-300 bg-white w-[128px] ">
-            <select
-              aria-label="مرتب‌سازی دوره‌ها"
-              value={sortBy}
-              onChange={(event) => setSortBy(event.target.value)}
-              className="h-10 rounded-xl bg-white px-3 text-sm text-[#848484] outline-none"
-              dir="rtl"
-            >
-              <option value="newest">جدیدترین‌ها</option>
-              <option value="oldest">قدیمی‌ترین‌ها</option>
-              <option value="cheapest">ارزان‌ترین‌ها</option>
-              <option value="expensive">گران‌ترین‌ها</option>
-            </select>
-          </div>
+          <SortDropdown
+            value={sortBy}
+            onChange={setSortBy}
+            options={[
+              { label: "جدیدترین‌ها", value: "newest" },
+              { label: "قدیمی‌ترین‌ها", value: "oldest" },
+              { label: "ارزان‌ترین‌ها", value: "cheapest" },
+              { label: "گران‌ترین‌ها", value: "expensive" },
+            ]}
+          />
 
-          <div className="rounded-xl border border-gray-300 bg-white">
-            <select
-              aria-label="تعداد دوره در هر صفحه"
-              value={rowsPerPage}
-              onChange={(event) => {
-                setRowsPerPage(Number(event.target.value));
-                setCurrentPage(1);
-              }}
-              className="h-10 rounded-xl bg-white px-3 text-sm text-[#848484] outline-none"
-              dir="rtl"
-            >
-              <option value={5}>۵ دوره</option>
-              <option value={12}>۱۲ دوره</option>
-              <option value={24}>۲۴ دوره</option>
-            </select>
-          </div>
+          <SortDropdown
+            value={rowsPerPage}
+            onChange={(value) => {
+              setRowsPerPage(Number(value));
+              setCurrentPage(1);
+            }}
+            width="w-28"
+            options={[
+              { label: "۵ دوره", value: 5 },
+              { label: "۱۲ دوره", value: 12 },
+              { label: "۲۴ دوره", value: 24 },
+            ]}
+          />
 
           <div className="mr-auto flex items-center gap-2">
             <button
@@ -266,7 +394,7 @@ const Course = () => {
                 setCurrentPage(1);
               }}
               aria-label="نمایش لیستی"
-              className={`rounded-full border p-1 ${
+              className={`rounded-full cursor-pointer border p-1 ${
                 viewMode === "list"
                   ? "border-[#009E89] bg-[#009E89]"
                   : "border-gray-400 bg-white"
@@ -276,7 +404,7 @@ const Course = () => {
                 className={
                   viewMode === "list" ? "text-white" : "text-[#848484]"
                 }
-                size={26}
+                size={28}
               />
             </button>
 
@@ -287,7 +415,7 @@ const Course = () => {
                 setCurrentPage(1);
               }}
               aria-label="نمایش شبکه‌ای"
-              className={`rounded-full border p-1 ${
+              className={`rounded-full cursor-pointer border p-1 ${
                 viewMode === "grid"
                   ? "border-[#009E89] bg-[#009E89]"
                   : "border-gray-400 bg-white"
@@ -297,7 +425,7 @@ const Course = () => {
                 className={
                   viewMode === "grid" ? "text-white" : "text-[#848484]"
                 }
-                size={26}
+                size={28}
               />
             </button>
           </div>
@@ -305,7 +433,7 @@ const Course = () => {
       </div>
 
       {/* فیلترها و کارت‌ها */}
-      <div className="mx-auto mt-8 flex max-w-[1500px] flex-col gap-8 px-[clamp(16px,4vw,50px)] lg:flex-row-reverse lg:items-start">
+      <div className="mx-auto mt-8 flex max-w-375 flex-col gap-8 px-[clamp(16px,4vw,50px)] lg:flex-row-reverse lg:items-start">
         {/* کارت‌های دوره */}
         <main className="min-w-0 flex-1">
           <div
@@ -316,16 +444,13 @@ const Course = () => {
                 : "flex flex-col items-stretch"
             }`}
           >
-            {isLoading && (
-              <p className="col-span-full py-10 text-center">
-                درحال دریافت دوره ها...
-              </p>
-            )}
+            {isLoading &&
+              Array.from({ length: rowsPerPage }, (_, index) => (
+                <CourseSkeleton key={index} />
+              ))}
 
             {isError && (
-              <p className="col-span-full py-10 text-center text-red-500">
-                دریافت دوره ها ناموفق بود
-              </p>
+              <CoursesError onRetry={refetch} isFetching={isFetching} />
             )}
 
             {!isLoading && !isError && courses.length === 0 && (
@@ -346,44 +471,46 @@ const Course = () => {
           </div>
 
           {/* صفحه‌بندی */}
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
-            <button
-              type="button"
-              onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
-              disabled={currentPage <= 1}
-              aria-label="صفحه قبلی"
-              className="rounded-[13px] border bg-[#EAEAEA] p-2 shadow-sm disabled:opacity-40"
-            >
-              <ChevronRight size={20} />
-            </button>
-
-            {Array.from({ length: totalPages }, (_, index) => (
+          {totalPages > 1 && (
+            <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
               <button
                 type="button"
-                key={index}
-                onClick={() => setCurrentPage(index + 1)}
-                className={`rounded-[13px] px-3 py-2 shadow-sm sm:px-4 ${
-                  currentPage === index + 1
-                    ? "bg-[#009E89] text-white"
-                    : "bg-[#EAEAEA] text-gray-700"
-                }`}
+                onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+                disabled={currentPage <= 1}
+                aria-label="صفحه قبلی"
+                className="rounded-[13px] cursor-pointer border bg-[#EAEAEA] p-2 shadow-sm disabled:opacity-40"
               >
-                {index + 1}
+                <ChevronRight size={25} />
               </button>
-            ))}
 
-            <button
-              type="button"
-              onClick={() =>
-                setCurrentPage((page) => Math.min(totalPages, page + 1))
-              }
-              disabled={totalPages === 0 || currentPage >= totalPages}
-              aria-label="صفحه بعدی"
-              className="rounded-[13px] border bg-[#EAEAEA] p-2 shadow-sm disabled:opacity-40"
-            >
-              <ChevronLeft size={20} />
-            </button>
-          </div>
+              {Array.from({ length: totalPages }, (_, index) => (
+                <button
+                  type="button"
+                  key={index}
+                  onClick={() => setCurrentPage(index + 1)}
+                  className={`rounded-[13px] cursor-pointer px-3 py-2 h-11 w-11 shadow-sm sm:px-4 ${
+                    currentPage === index + 1
+                      ? "bg-[#009E89] text-white"
+                      : "bg-[#EAEAEA] text-gray-700"
+                  }`}
+                >
+                  {index + 1}
+                </button>
+              ))}
+
+              <button
+                type="button"
+                onClick={() =>
+                  setCurrentPage((page) => Math.min(totalPages, page + 1))
+                }
+                disabled={totalPages === 0 || currentPage >= totalPages}
+                aria-label="صفحه بعدی"
+                className="rounded-[13px] cursor-pointer border bg-[#EAEAEA] p-2 shadow-sm disabled:opacity-40"
+              >
+                <ChevronLeft size={25} />
+              </button>
+            </div>
+          )}
         </main>
 
         {/* فیلترها */}
@@ -399,13 +526,20 @@ const Course = () => {
               name="start-date"
               value={startDate ? parseDate(startDate) : null}
               onChange={(value) => {
-                setStartDate(value?.toString() ?? "");
+                const newDate = value?.toString() ?? "";
+
+                if (newDate && endDate && newDate > endDate) {
+                  toast.error("تاریخ شروع نمی‌تواند بعد از تاریخ پایان باشد.");
+                  return;
+                }
+
+                setStartDate(newDate);
                 setCurrentPage(1);
               }}
             >
               <Label className="text-sm">شروع</Label>
-              <DateField.Group className="w-full">
-                <DateField.Input>
+              <DateField.Group className="flex h-11 w-full items-center rounded-xl border-1 border-gray-400 bg-white px-3 transition-all duration-200 hover:border-[#008F7A] focus-within:border-[#008F7A] focus-within:ring-2 focus-within:ring-[#008F7A]/10">
+                <DateField.Input className="flex flex-1 items-center text-sm text-gray-700 outline-none">
                   {(segment) => <DateField.Segment segment={segment} />}
                 </DateField.Input>
                 <DateField.Suffix>
@@ -419,13 +553,20 @@ const Course = () => {
               name="end-date"
               value={endDate ? parseDate(endDate) : null}
               onChange={(value) => {
-                setEndDate(value?.toString() ?? "");
+                const newDate = value?.toString() ?? "";
+
+                if (newDate && startDate && newDate < startDate) {
+                  toast.error("تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.");
+                  return;
+                }
+
+                setEndDate(newDate);
                 setCurrentPage(1);
               }}
             >
               <Label className="text-sm">پایان</Label>
-              <DateField.Group className="w-full">
-                <DateField.Input>
+              <DateField.Group className="flex h-11 w-full items-center rounded-xl border-1 border-gray-400 bg-white px-3 transition-all duration-200 hover:border-[#008F7A] focus-within:border-[#008F7A] focus-within:ring-2 focus-within:ring-[#008F7A]/10">
+                <DateField.Input className="flex flex-1 items-center text-sm text-gray-700 outline-none">
                   {(segment) => <DateField.Segment segment={segment} />}
                 </DateField.Input>
                 <DateField.Suffix>
@@ -437,6 +578,7 @@ const Course = () => {
 
           {/* سطح دوره */}
           <FilterCard
+            titleClassName="text-[#008C78]"
             title="سطح دوره"
             filter="level"
             isOpen={isOpen}
@@ -454,8 +596,8 @@ const Course = () => {
             >
               <Checkbox value="Legend">
                 <Checkbox.Content>
-                  <Checkbox.Control className="size-5 shrink-0 rounded-sm border-2 border-gray-400">
-                    <Checkbox.Indicator />
+                  <Checkbox.Control className="size-5 shrink-0 rounded-md border-2 border-gray-300 bg-white transition-all duration-200 hover:border-[#008C78] data-[selected]:border-[#008C78] data-[selected]:bg-[#008C78]">
+                    <Checkbox.Indicator className="text-white" />
                   </Checkbox.Control>
                   حرفه‌ای
                 </Checkbox.Content>
@@ -463,8 +605,8 @@ const Course = () => {
 
               <Checkbox value="متوسط">
                 <Checkbox.Content>
-                  <Checkbox.Control className="size-5 shrink-0 rounded-sm border-2 border-gray-400">
-                    <Checkbox.Indicator />
+                  <Checkbox.Control className="size-5 shrink-0 rounded-md border-2 border-gray-300 bg-white transition-all duration-200 hover:border-[#008C78] data-[selected]:border-[#008C78] data-[selected]:bg-[#008C78]">
+                    <Checkbox.Indicator className="text-white" />
                   </Checkbox.Control>
                   متوسط
                 </Checkbox.Content>
@@ -472,8 +614,8 @@ const Course = () => {
 
               <Checkbox value="پروژه محور">
                 <Checkbox.Content>
-                  <Checkbox.Control className="size-5 shrink-0 rounded-sm border-2 border-gray-400">
-                    <Checkbox.Indicator />
+                  <Checkbox.Control className="size-5 shrink-0 rounded-md border-2 border-gray-300 bg-white transition-all duration-200 hover:border-[#008C78] data-[selected]:border-[#008C78] data-[selected]:bg-[#008C78]">
+                    <Checkbox.Indicator className="text-white" />
                   </Checkbox.Control>
                   پروژه محور
                 </Checkbox.Content>
@@ -481,8 +623,8 @@ const Course = () => {
 
               <Checkbox value="دشوار">
                 <Checkbox.Content>
-                  <Checkbox.Control className="size-5 shrink-0 rounded-sm border-2 border-gray-400">
-                    <Checkbox.Indicator />
+                  <Checkbox.Control className="size-5 shrink-0 rounded-md border-2 border-gray-300 bg-white transition-all duration-200 hover:border-[#008C78] data-[selected]:border-[#008C78] data-[selected]:bg-[#008C78]">
+                    <Checkbox.Indicator className="text-white" />
                   </Checkbox.Control>
                   دشوار
                 </Checkbox.Content>
@@ -509,19 +651,19 @@ const Course = () => {
             >
               <Checkbox value="محمدرضا ساداتی">
                 <Checkbox.Content>
-                  <Checkbox.Control className="size-5 shrink-0 rounded-sm border-2 border-gray-400">
-                    <Checkbox.Indicator />
+                  <Checkbox.Control className="size-5 shrink-0 rounded-md border-2 border-gray-300 bg-white transition-all duration-200 hover:border-[#008C78] data-[selected]:border-[#008C78] data-[selected]:bg-[#008C78]">
+                    <Checkbox.Indicator className="text-white" />
                   </Checkbox.Control>
                   محمدرضا ساداتی
                 </Checkbox.Content>
               </Checkbox>
 
-              <Checkbox value="استاد نیگرزاده">
+              <Checkbox value="استاد بحرالعلوم">
                 <Checkbox.Content>
-                  <Checkbox.Control className="size-5 shrink-0 rounded-sm border-2 border-gray-400">
-                    <Checkbox.Indicator />
+                  <Checkbox.Control className="size-5 shrink-0 rounded-md border-2 border-gray-300 bg-white transition-all duration-200 hover:border-[#008C78] data-[selected]:border-[#008C78] data-[selected]:bg-[#008C78]">
+                    <Checkbox.Indicator className="text-white" />
                   </Checkbox.Control>
-                  استاد نیگرزاده
+                  محمد بحرالعلوم
                 </Checkbox.Content>
               </Checkbox>
             </CheckboxGroup>
@@ -546,28 +688,28 @@ const Course = () => {
             >
               <Checkbox value="Front-End">
                 <Checkbox.Content>
-                  <Checkbox.Control className="size-5 shrink-0 rounded-sm border-2 border-gray-400">
-                    <Checkbox.Indicator />
+                  <Checkbox.Control className="size-5 shrink-0 rounded-md border-2 border-gray-300 bg-white transition-all duration-200 hover:border-[#008C78] data-[selected]:border-[#008C78] data-[selected]:bg-[#008C78]">
+                    <Checkbox.Indicator className="text-white" />
                   </Checkbox.Control>
-                  فرانت‌اند
+                  فرانت اند
                 </Checkbox.Content>
               </Checkbox>
 
               <Checkbox value="Back-End">
                 <Checkbox.Content>
-                  <Checkbox.Control className="size-5 shrink-0 rounded-sm border-2 border-gray-400">
-                    <Checkbox.Indicator />
+                  <Checkbox.Control className="size-5 shrink-0 rounded-md border-2 border-gray-300 bg-white transition-all duration-200 hover:border-[#008C78] data-[selected]:border-[#008C78] data-[selected]:bg-[#008C78]">
+                    <Checkbox.Indicator className="text-white" />
                   </Checkbox.Control>
-                  بک‌اند
+                  بک اند
                 </Checkbox.Content>
               </Checkbox>
 
               <Checkbox value="UX UI">
                 <Checkbox.Content>
-                  <Checkbox.Control className="size-5 shrink-0 rounded-sm border-2 border-gray-400">
-                    <Checkbox.Indicator />
+                  <Checkbox.Control className="size-5 shrink-0 rounded-md border-2 border-gray-300 bg-white transition-all duration-200 hover:border-[#008C78] data-[selected]:border-[#008C78] data-[selected]:bg-[#008C78]">
+                    <Checkbox.Indicator className="text-white" />
                   </Checkbox.Control>
-                  UX UI
+                  UX\UI
                 </Checkbox.Content>
               </Checkbox>
             </CheckboxGroup>
@@ -609,6 +751,7 @@ const Course = () => {
       </div>
 
       <Footer />
+      <BackToTop />
     </div>
   );
 };

@@ -3,10 +3,12 @@ import { useState } from "react";
 
 const FormInput = ({
   placeholder,
+  name = "email",
   type = "text",
   icon,
   value,
   onChange,
+  onBlur,
   error,
 }) => {
   const [showPassword, setShowPassword] = useState(false);
@@ -15,12 +17,14 @@ const FormInput = ({
     <TextField className="w-full">
       <div className="relative">
         <Input
+          name={name}
           value={value}
           onChange={onChange}
+          onBlur={onBlur}
           aria-label={placeholder}
           type={type === "password" && !showPassword ? "password" : "text"}
           placeholder={placeholder}
-          className={`h-[50px] w-full rounded-full px-5 pr-12 text-sm text-gray-700 placeholder:text-gray-400 outline-none ring-0 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 ${
+          className={`h-12.5 w-full rounded-full px-5 pr-12 text-sm text-gray-700 placeholder:text-gray-400 outline-none ring-0 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 ${
             error
               ? "border-2 border-[#E53935] bg-[#FFF5F5]"
               : "border-2 border-transparent bg-[#F3F3F3] focus:border-[#009E89]"

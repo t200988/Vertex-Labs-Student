@@ -1,16 +1,39 @@
 import ThemeToggle from "../../Common/ThemeToggle";
-import profile from "../../../assets/Images/Dashboard/profile.png";
-import { House } from "lucide-react";
+import pinki from "../../../assets/Images/Dashboard/pinki.jpg";
+import { House, Menu } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-const StudentHeader = ({ name }) => {
+import useProfileInfo from "../../../hooks/Dashboard/useProfileInfo";
+const StudentHeader = ({ name, onMenuClick }) => {
   const navigate = useNavigate();
+  const { data } = useProfileInfo();
+
+  const profileImage = data?.userPicture?.some(
+    (photo) => photo.puctureAddress === data?.currentPictureAddress,
+  )
+    ? data.currentPictureAddress
+    : pinki;
+  const { isLoading } = useProfileInfo();
 
   return (
-    <header className="bg-gray-100 p-3 rounded-3xl flex items-center mr-6 w-[1110px]">
+    <header className="bg-[#F3F4F6] p-3 rounded-3xl flex items-center mr-0 lg:mr-6 w-full lg:w-[1110px]">
+      <button
+        onClick={onMenuClick}
+        className="flex lg:hidden items-center justify-center ml-3 cursor-pointer"
+      >
+        <Menu size={24} />
+      </button>
       <div className="rounded-full w-14 h-14">
-        <img src={profile} alt="profile" />
+        <img
+          src={profileImage}
+          alt="profile"
+          className="h-full w-full rounded-full object-cover"
+        />
       </div>
-      <h1 className="text-[#000000] text-[20px] pr-5">{name}متین قربانزاده</h1>
+      <h1 className="text-black text-[20px] pr-5">
+        {isLoading
+          ? "در حال بارگذاری..."
+          : `${data?.fName ?? ""} ${data?.lName ?? ""}`}
+      </h1>
       <div className="pl-3 mr-auto">
         <ThemeToggle />
       </div>

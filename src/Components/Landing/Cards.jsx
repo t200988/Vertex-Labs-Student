@@ -4,7 +4,7 @@ import pic3 from "../../assets/Images/Group 64.png";
 import pic5 from "../../assets/Images/Group 59.png";
 const Cards = () => {
   return (
-    <section className="w-full bg-white px-5 py-16 mt-15" dir="rtl">
+    <section className="w-full px-5 py-16" dir="rtl">
       {/* Title */}
       <div className="mx-auto mb-12 max-w-4xl text-center">
         <h1 className="mb-4 text-heading font-bold leading-relaxed text-[#008C78]">
@@ -28,7 +28,7 @@ const Cards = () => {
             />
           </div>
 
-          <h3 className="mb-4 text-subtitle font-bold text-[#008C78]">
+          <h3 className="mb-4 text-subtitle font-bold text-[#005B77]">
             آموزش های مدرن
           </h3>
 
@@ -48,7 +48,7 @@ const Cards = () => {
             />
           </div>
 
-          <h3 className="mb-4 text-subtitle font-bold text-[#008C78]">
+          <h3 className="mb-4 text-subtitle font-bold text-[#005B77]">
             ساخت مسیر شغلی حرفه‌ای
           </h3>
 
@@ -67,7 +67,7 @@ const Cards = () => {
             />
           </div>
 
-          <h3 className="mb-4 text-subtitle font-bold text-[#008C78]">
+          <h3 className="mb-4 text-subtitle font-bold text-[#005B77]">
             ایجاد روحیه‌ی رشد و یادگیری مستمر
           </h3>
 
@@ -87,7 +87,7 @@ const Cards = () => {
             />
           </div>
 
-          <h3 className="mb-4 text-subtitle font-bold text-[#008C78]">
+          <h3 className="mb-4 text-subtitle font-bold text-[#005B77]">
             پرورش مهارت‌های حل مسئله
           </h3>
           <p className="text-smalSubtitle font-normal leading-8 text-[#777]">

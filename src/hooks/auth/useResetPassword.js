@@ -1,6 +1,6 @@
 
 import { useMutation } from "@tanstack/react-query";
-import api from "../../api/axios";
+import api from "../../Api/axios";
 
 const resetPassword = (userData) => {
   return api.post("/Sign/Reset", userData);

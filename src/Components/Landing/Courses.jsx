@@ -1,68 +1,184 @@
-// import React from 'react'
 import { Swiper, SwiperSlide } from "swiper/react";
+
 import { Navigation } from "swiper/modules";
-import { useRef, useEffect } from "react";
+
+import { useRef } from "react";
+
+import { ChevronLeft, ChevronRight } from "lucide-react";
+
 import "swiper/css";
+
 import "swiper/css/navigation";
-import Course1 from "../../assets/Images/Rectangle 16.png";
-import Course2 from "../../assets/Images/Rectangle 15.png";
-import Course3 from "../../assets/Images/Rectangle 37.png";
-import Course4 from "../../assets/Images/Rectangle 35.png";
-import Vector8 from "../../assets/Images/Vector8.png";
-import Group80 from "../../assets/Images/Group 80.png";
-import Vector11 from "../../assets/Images/Vector11.png";
-import Vector12 from "../../assets/Images/Vector12.png";
+import CourseCards from "./CourseCards";
 import AppButton from "../Common/AppButton";
-import { Link } from "react-router-dom";
-const Teachers = () => {
-  const prevRef = useRef(null);
-  const nextRef = useRef(null);
-  const swiperRef = useRef(null);
-  useEffect(() => {
-    const swiper = swiperRef.current;
+import { useNavigate } from "react-router-dom";
 
-    if (!swiper || !prevRef.current || !nextRef.current) return;
+import { useQuery } from "@tanstack/react-query";
+import getCourses from "../../Api/courseApi";
 
-    swiper.params.navigation.prevEl = prevRef.current;
-    swiper.params.navigation.nextEl = nextRef.current;
-
-    swiper.navigation.destroy();
-    swiper.navigation.init();
-    swiper.navigation.update();
-  }, []);
+const CoursesSkeleton = () => {
   return (
     <section className="mt-15">
-      <div className="mx-auto max-w-7xl px-6 text-center">
-        <h2 className="text-heading font-bold text-[#008C78]">
-          دوره‌های آموزشی برنامه‌نویسی
-        </h2>
-        <p className="mt-3 text-title font-normal text-[#353535]">
-          دوره‌هایی برای همه: یاد بگیر، تمرین کن، پروژه بزن!
-        </p>
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-6 sm:grid-cols-2 lg:grid-cols-4">
+        {[1, 2, 3, 4].map((item) => (
+          <div
+            key={item}
+            className="flex h-110 min-h-90 w-full flex-col overflow-hidden opacity-60 blur-[0.5px] rounded-3xl border border-gray-200 bg-white shadow-sm "
+          >
+            {/* تصویر دوره */}
+            <div className="h-55 w-full skeleton-shimmer" />
+
+            <div className="relative z-10 -mt-8 flex flex-1 flex-col rounded-t-[28px] bg-white px-5 pb-4 pt-5">
+              {/* عنوان دوره */}
+              <div className="mt-2 h-5 w-3/4 rounded-md skeleton-shimmer" />
+
+              {/* توضیحات دوره */}
+              <div className="mt-4 space-y-3">
+                <div className="h-3 w-full rounded-md skeleton-shimmer" />
+                <div className="h-3 w-full rounded-md skeleton-shimmer" />
+                <div className="h-3 w-2/3 rounded-md skeleton-shimmer" />
+              </div>
+
+              {/* مدرس و سطح دوره */}
+              <div className="mt-auto flex items-center justify-between gap-3 pt-5">
+                <div className="h-4 w-24 rounded-md skeleton-shimmer" />
+
+                <div className="h-4 w-20 rounded-md skeleton-shimmer" />
+              </div>
+
+              {/* امتیاز و قیمت */}
+              <div className="mt-5 flex items-end justify-between gap-3">
+                {/* امتیاز */}
+                <div className="flex items-center gap-2">
+                  <div className="h-4 w-4 rounded-full skeleton-shimmer" />
+                  <div className="h-4 w-8 rounded-md skeleton-shimmer" />
+                  <div className="h-3 w-14 rounded-md skeleton-shimmer" />
+                </div>
+
+                {/* قیمت */}
+                <div className="flex flex-col items-end gap-2">
+                  <div className="h-3 w-10 rounded-md skeleton-shimmer" />
+                  <div className="h-5 w-28 rounded-md skeleton-shimmer" />
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
-      <div className="mx-auto mt-10 w-full max-w-7xl text-left">
-        <Link to="/course">
-          <AppButton className="text-[#848484] text-[14px] max-w-7xl px-10 relative top-10">
+    </section>
+  );
+};
+
+const CoursesError = ({ onRetry, isFetching }) => {
+  return (
+    <section className="mt-15 flex flex-col items-center gap-3 py-10 text-center">
+      <h3 className="text-lg font-bold text-red-500">
+        دریافت دوره‌ها با مشکل مواجه شد!
+      </h3>
+
+      <p className="text-sm text-gray-500">
+        لطفاً اتصال اینترنت خود را بررسی کنید.
+      </p>
+
+      <AppButton onClick={onRetry} disabled={isFetching}>
+        {isFetching ? "در حال تلاش..." : "تلاش مجدد"}
+      </AppButton>
+    </section>
+  );
+};
+const Courses = ({ variant = "landing" }) => {
+  const { data, isPending, isError, refetch, isFetching } = useQuery({
+    queryKey: ["courses", 1, 4],
+    queryFn: () => getCourses(1, 4),
+    staleTime: 60000,
+  });
+
+  const navigate = useNavigate();
+
+  const prevRef = useRef(null);
+
+  const nextRef = useRef(null);
+
+  const swiperRef = useRef(null);
+
+  if (isPending) {
+    return <CoursesSkeleton />;
+  }
+
+  if (isError) {
+    return <CoursesError onRetry={refetch} isFetching={isFetching} />;
+  }
+
+  if (!data?.courseFilterDtos?.length) {
+    return (
+      <section className="mt-15 py-10 text-center">
+        <h3 className="text-lg font-bold text-[#008C78]">
+          دوره‌ای برای نمایش وجود ندارد.
+        </h3>
+        <p className="mt-2 text-sm text-gray-500">
+          در حال حاضر دوره‌ای برای نمایش پیدا نشد.
+        </p>
+      </section>
+    );
+  }
+  return (
+    <section className="mt-15">
+      {variant === "landing" && (
+        <div className="mx-auto max-w-7xl px-6 text-center">
+          <h2 className="text-heading font-bold text-[#008C78]">
+            دوره‌های آموزشی برنامه‌نویسی
+          </h2>
+          <p className="mt-3 text-title font-normal text-[#353535]">
+            دوره‌هایی برای همه: یاد بگیر، تمرین کن، پروژه بزن!
+          </p>
+        </div>
+      )}
+
+      <div
+        className={`mx-auto w-full max-w-7xl text-left ${variant === "landing" ? "mt-10" : "mt-4"}`}
+      >
+        {variant === "landing" ? (
+          <AppButton
+            onClick={() => navigate("/course")}
+            className="relative z-30 top-10 max-w-7xl text-[14px] text-[#848484]"
+          >
             مشاهده همه دوره ها
+            <ChevronLeft className="w-5! h-5!" strokeWidth={3} />
           </AppButton>
-        </Link>
-        <div className="mb-6 mr-10 flex items-center gap-3">
+        ) : (
+          <h2 className="relative top-10 px-10 text-[20px] font-bold text-[#008C78]">
+            دوره‌های مرتبط
+          </h2>
+        )}
+
+        <div className="relative z-20 mb-6 mr-10 flex items-center gap-3">
           <button
             ref={prevRef}
-            className="flex h-10 w-10 items-center justify-center text-[#008C78]"
+            aria-label="دوره قبلی"
+            className="relative z-20 flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center text-[#008C78]"
           >
             <span className="text-4xl font-bold">→</span>
           </button>
 
           <button
             ref={nextRef}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-[#008C78] text-white"
+            aria-label="دوره بعدی"
+            className="relative z-20 flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#008C78] text-white"
           >
             <span className="text-4xl font-bold">←</span>
           </button>
         </div>
+
         <Swiper
           modules={[Navigation]}
+          navigation={{
+            prevEl: prevRef.current,
+            nextEl: nextRef.current,
+          }}
+          onBeforeInit={(swiper) => {
+            swiper.params.navigation.prevEl = prevRef.current;
+            swiper.params.navigation.nextEl = nextRef.current;
+          }}
           onSwiper={(swiper) => {
             swiperRef.current = swiper;
           }}
@@ -71,262 +187,32 @@ const Teachers = () => {
           breakpoints={{
             600: {
               slidesPerView: 2,
+
               spaceBetween: 16,
             },
+
             900: {
               slidesPerView: 3,
+
               spaceBetween: 20,
             },
+
             1200: {
               slidesPerView: 3.5,
+
               spaceBetween: 24,
             },
           }}
         >
-          <SwiperSlide>
-            <div className="h-112 rounded-2xl text-[clamp(10px,3vw,16px)] bg-white p-3 border border-gray-200 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-lg">
-              <img
-                className="h-45 rounded-xl w-full object-cover"
-                src={Course1}
-                alt="استاد برنامه نویسی"
-              />
-              <h3 className="mt-4 text-right font-bold">
-                دوره اتصال React به PHP به همراه 3 پروژه عملی
-              </h3>
-              <p className="mt-2 text-right text-sm  text-gray-600">
-                ری‌اکت یک فریمورک قدرتمند و مدرن جاوااسکریپت است که برای ساخت
-                رابط‌های کاربری تعاملی و واکنش‌گرا طراحی شده است. با استفاده از
-                معماری مبتنی ...
-              </p>
-              <div className="mt-10 flex items-center justify-between text-sm text-gray-500">
-                <span className="flex items-center gap-2">
-                  <img
-                    src={Group80}
-                    alt=""
-                    className="h-5 w-5 object-contain"
-                  />
-                  <img
-                    src={Vector12}
-                    alt=""
-                    className="h-4 w-4 object-contain"
-                  />
-                  محسن اسفندیاری
-                </span>
-                <span className="flex items-center gap-2">
-                  <img
-                    src={Vector11}
-                    alt=""
-                    className="h-4 w-4 object-contain"
-                  />
-                  مبتدی
-                </span>
-              </div>
-              <div
-                dir="ltr"
-                className="mt-auto flex items-end justify-between pt-5"
-              >
-                <div className="flex items-center gap-1 text-sm text-gray-600">
-                  <img
-                    src={Vector8}
-                    alt=""
-                    className="h-4 w-4 object-contain"
-                  />
-                  <span>3.1</span>
-                </div>
-
-                <div dir="rtl" className="text-right">
-                  <p className="text-xs text-gray-500">قیمت</p>
-                  <p className="mt-1 text-lg font-bold text-[#008C78]">
-                    100,000 تومان
-                  </p>
-                </div>
-              </div>
-            </div>
-          </SwiperSlide>
-          <SwiperSlide>
-            <div className="h-112 rounded-2xl bg-white p-3 border border-gray-200  shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-lg">
-              <img
-                className="h-45 rounded-xl w-full object-cover"
-                src={Course2}
-                alt="استاد برنامه نویسی"
-              />
-              <h3 className="mt-4 text-right font-bold">
-                دوره آموزش تصویرسازی با هوش مصنوعی
-              </h3>
-              <p className="mt-2 text-right text-sm  text-gray-600">
-                آیا تا به حال به این فکر کرده‌اید که چگونه برخی افراد بدون
-                کوچک‌ترین تجربه‌ای در طراحی یا استفاده از نرم‌افزارهای پیچیده
-                گرافیکی، تصاویر فوق‌العاده و خیره‌کننده‌ای ...
-              </p>
-              <div className="mt-5 flex items-center justify-between text-sm text-gray-500">
-                <span className="flex items-center gap-2">
-                  <img
-                    src={Group80}
-                    alt=""
-                    className="h-5 w-5 object-contain"
-                  />
-                  <img
-                    src={Vector12}
-                    alt=""
-                    className="h-4 w-4 object-contain"
-                  />
-                  مهدی اصغری
-                </span>
-                <span className="flex items-center gap-2">
-                  <img
-                    src={Vector11}
-                    alt=""
-                    className="h-4 w-4 object-contain"
-                  />
-                  حرفه ای
-                </span>
-              </div>
-              <div
-                dir="ltr"
-                className="mt-auto flex items-end justify-between pt-5"
-              >
-                <div className="flex items-center gap-1 text-sm text-gray-600">
-                  <img
-                    src={Vector8}
-                    alt=""
-                    className="h-4 w-4 object-contain"
-                  />
-                  <span>3.1</span>
-                </div>
-
-                <div dir="rtl" className="text-right">
-                  <p className="text-xs text-gray-500">قیمت</p>
-                  <p className="mt-1 text-lg font-bold text-[#008C78]">
-                    1,500,000 تومان
-                  </p>
-                </div>
-              </div>
-            </div>
-          </SwiperSlide>
-          <SwiperSlide>
-            <div className="h-112 rounded-2xl bg-white p-3 border border-gray-200 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-lg">
-              <img
-                className="h-45 rounded-xl w-full object-cover"
-                src={Course3}
-                alt="استاد برنامه نویسی"
-              />
-              <h3 className="mt-4 text-right font-bold">
-                آموزش تبدیل گفتار به نوشتار با پایتون
-              </h3>
-              <p className="mt-2 text-right text-sm text-gray-600">
-                در دنیای امروز، تعامل انسان و ماشین به یکی از موضوعات جذاب و
-                پرکاربرد تبدیل شده است. یکی از مهم‌ترین جنبه‌های این تعامل،
-                توانایی سیستم‌ها ...
-              </p>
-              <div className="mt-10 flex items-center justify-between text-sm text-gray-500">
-                <span className="flex items-center gap-2">
-                  <img
-                    src={Group80}
-                    alt=""
-                    className="h-5 w-5 object-contain"
-                  />
-                  <img
-                    src={Vector12}
-                    alt=""
-                    className="h-4 w-4 object-contain"
-                  />
-                  محسن اسفندیاری
-                </span>
-                <span className="flex items-center gap-2">
-                  <img
-                    src={Vector11}
-                    alt=""
-                    className="h-4 w-4 object-contain"
-                  />
-                  مبتدی
-                </span>
-              </div>
-              <div
-                dir="ltr"
-                className="mt-auto flex items-end justify-between pt-5"
-              >
-                <div className="flex items-center gap-1 text-sm text-gray-600">
-                  <img
-                    src={Vector8}
-                    alt=""
-                    className="h-4 w-4 object-contain"
-                  />
-                  <span>3.1</span>
-                </div>
-
-                <div dir="rtl" className="text-right">
-                  <p className="text-xs text-gray-500">قیمت</p>
-                  <p className="mt-1 text-lg font-bold text-[#008C78]">
-                    300,000 تومان
-                  </p>
-                </div>
-              </div>
-            </div>
-          </SwiperSlide>
-          <SwiperSlide>
-            <div className="h-112 rounded-2xl bg-white p-3 border border-gray-200 shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-lg">
-              <img
-                className="h-45 rounded-xl w-full object-cover"
-                src={Course4}
-                alt="استاد برنامه نویسی"
-              />
-              <h3 className="mt-4 text-right font-bold">
-                دوره آموزش جامع HTML5
-              </h3>
-              <p className="mt-2 text-right text-sm text-gray-600">
-                خواه شما مبتدی باشید یا به دنبال پیشرفت در مهارت‌های
-                برنامه‌نویسی خود باشید، دوره‌های آموزشی ما شما را در هر مرحله
-                همراهی می‌کنند.
-              </p>
-              <div className="mt-10 flex items-center justify-between text-sm text-gray-500">
-                <span className="flex items-center gap-2">
-                  <img
-                    src={Group80}
-                    alt=""
-                    className="h-5 w-5 object-contain"
-                  />
-                  <img
-                    src={Vector12}
-                    alt=""
-                    className="h-4 w-4 object-contain"
-                  />
-                  دکتر بحرالعلومی
-                </span>
-                <span className="flex items-center gap-2">
-                  <img
-                    src={Vector11}
-                    alt=""
-                    className="h-4 w-4 object-contain"
-                  />
-                  پیشرفته
-                </span>
-              </div>
-              <div
-                dir="ltr"
-                className="mt-auto flex items-end justify-between pt-5"
-              >
-                <div className="flex items-center gap-1 text-sm text-gray-600">
-                  <img
-                    src={Vector8}
-                    alt=""
-                    className="h-4 w-4 object-contain"
-                  />
-                  <span>3.1</span>
-                </div>
-
-                <div dir="rtl" className="text-right">
-                  <p className="text-xs text-gray-500">قیمت</p>
-                  <p className="mt-1 text-lg font-bold text-[#008C78]">
-                    500,000 تومان
-                  </p>
-                </div>
-              </div>
-            </div>
-          </SwiperSlide>
+          {data?.courseFilterDtos?.map((course) => (
+            <SwiperSlide key={course.courseId} className="cursor-pointer">
+              <CourseCards course={course} />
+            </SwiperSlide>
+          ))}
         </Swiper>
       </div>
     </section>
   );
 };
 
-export default Teachers;
+export default Courses;

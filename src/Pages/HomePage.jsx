@@ -9,10 +9,11 @@ import Teachers from "../Components/Landing/Teachers";
 import Exprience from "../Components/Landing/Exprience";
 import Grid from "../Components/Landing/Grid";
 import Footer from "../Components/Layout/Footer";
+import BackToTop from "../Components/Common/BackToTop";
 const HomePage = () => {
   return (
     <main>
-      <Navbar />
+      <Navbar variant="mint" />
       <Hero />
       <States />
       <Cards />
@@ -22,6 +23,7 @@ const HomePage = () => {
       <Exprience />
       <Grid />
       <Footer />
+      <BackToTop />
     </main>
   );
 };

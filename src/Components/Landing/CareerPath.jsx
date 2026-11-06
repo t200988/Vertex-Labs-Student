@@ -4,7 +4,7 @@ import Vector2 from "../../assets/Images/Vector2.png";
 const CareerPath = () => {
   return (
     <section
-      className="mt-8 w-full bg-white px-[clamp(16px,3vw,24px)] py-[clamp(32px,5vw,80px)] lg:mt-15"
+      className="mt-8 w-ful px-[clamp(16px,3vw,24px)] py-[clamp(32px,5vw,80px)] lg:mt-15"
       dir="rtl"
     >
      <div className="mx-auto flex max-w-312.5 flex-col items-center gap-8 lg:flex-row lg:gap-16">

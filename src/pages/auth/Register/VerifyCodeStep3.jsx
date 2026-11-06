@@ -1,13 +1,28 @@
-import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useFormik } from "formik";
+import * as Yup from "yup";
+import { toast } from "sonner";
 
-import AuthLayout from "../../../components/auth/AuthLayout";
-import FormInput from "../../../components/auth/FormInput";
-import AuthButton from "../../../components/auth/AuthButton";
+import AuthLayout from "../../../Components/auth/AuthLayout";
+import FormInput from "../../../Components/auth/FormInput";
+import AuthButton from "../../../Components/auth/AuthButton";
 
 import useRegister from "../../../hooks/auth/useRegister";
-import verify3Image from "../../../assets/auth/rejister-3.png";
+import verify3Image from "../../../assets/Images/Auth/rejister-3.png";
 
+const registerSchema = Yup.object({
+  phoneNumber: Yup.string()
+    .required("شماره موبایل الزامی است.")
+    .matches(/^09\d{9}$/, "شماره موبایل معتبر نیست."),
+
+  password: Yup.string()
+    .required("رمز عبور الزامی است.")
+    .min(8, "رمز عبور باید حداقل ۸ کاراکتر باشد."),
+
+  confirmPassword: Yup.string()
+    .required("تکرار رمز عبور الزامی است.")
+    .oneOf([Yup.ref("password")], "رمزهای عبور یکسان نیستند."),
+});
 function VerifyCodeStep3() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -16,65 +31,50 @@ function VerifyCodeStep3() {
   const email = location.state?.email || "";
 
   const registerMutation = useRegister();
+  const formik = useFormik({
+    initialValues: {
+      phoneNumber: "",
+      password: "",
+      confirmPassword: "",
+    },
 
-  const [phoneNumber, setPhoneNumber] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [serverError, setServerError] = useState("");
+    validationSchema: registerSchema,
 
-  async function handleRegister() {
-    setServerError("");
-
-    if (!email) {
-      setServerError(
-        "ایمیل پیدا نشد؛ لطفاً مراحل ثبت‌نام را دوباره انجام دهید.",
-      );
-      return;
-    }
-
-    if (
-      phoneNumber.trim() === "" ||
-      password.trim() === "" ||
-      confirmPassword.trim() === ""
-    ) {
-      setServerError("لطفاً تمام فیلدها را پر کنید.");
-      return;
-    }
-
-    if (password.length < 8) {
-      setServerError("رمز عبور باید حداقل ۸ کاراکتر باشد.");
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      setServerError("رمزهای عبور یکسان نیستند.");
-      return;
-    }
-
-    try {
-      const result = await registerMutation.mutateAsync({
-        gmail: email,
-        phoneNumber: phoneNumber.trim(),
-        password,
-      });
-
-      if (result.data.success) {
-        navigate("/");
-      } else {
-        setServerError(result.data.message || "ثبت‌نام انجام نشد.");
+    onSubmit: async (values) => {
+      if (!email) {
+        toast.error(
+          "ایمیل پیدا نشد؛ لطفاً مراحل ثبت‌نام را دوباره انجام دهید.",
+        );
+        return;
       }
-    } catch (error) {
-      setServerError(
-        error.response?.data?.message ||
-          error.response?.data?.errors?.[0]?.msg ||
-          "ارتباط با سرور برقرار نشد. دوباره تلاش کنید.",
-      );
-    }
-  }
+
+      try {
+        const result = await registerMutation.mutateAsync({
+          gmail: email,
+          phoneNumber: values.phoneNumber.trim(),
+          password: values.password,
+        });
+
+        if (result.data.success) {
+          toast.success("ثبت‌نام با موفقیت انجام شد.");
+          navigate("/login");
+        } else {
+          toast.error(result.data.message || "ثبت‌نام انجام نشد.");
+        }
+      } catch (error) {
+        toast.error("ثبت‌نام ناموفق بود.", {
+          description:
+            error.response?.data?.message ||
+            error.response?.data?.errors?.[0]?.msg ||
+            "ارتباط با سرور برقرار نشد. دوباره تلاش کنید.",
+        });
+      }
+    },
+  });
 
   return (
     <AuthLayout image={verify3Image}>
-      <div dir="rtl" className="w-full max-w-[400px]">
+      <div dir="rtl" className="w-full max-w-100">
         <button
           type="button"
           onClick={() => navigate("/register/step2", { state: { email } })}
@@ -88,59 +88,80 @@ function VerifyCodeStep3() {
           تکمیل اطلاعات
         </h1>
 
-        <p className="mt-3 text-center text-sm text-gray-600">
+        <p className="mt-3 text-center text-sm text-[#353535]">
           اطلاعات حساب کاربری خود را وارد کنید.
         </p>
 
-        <p className="mt-4 text-center text-sm text-gray-600">
+        <p className="mt-4 text-center text-sm text-[#353535]">
           ایمیل تأییدشده:{" "}
           <span className="font-medium text-[#009E89]" dir="ltr">
             {email || "یافت نشد"}
           </span>
         </p>
+        <form onSubmit={formik.handleSubmit}>
+          <div className="mt-6">
+            <FormInput
+              placeholder="شماره موبایل"
+              type="tel"
+              name="phoneNumber"
+              value={formik.values.phoneNumber}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={Boolean(
+                formik.touched.phoneNumber && formik.errors.phoneNumber,
+              )}
+            />
+            {formik.touched.phoneNumber && formik.errors.phoneNumber && (
+              <p className="mt-1 text-xs text-red-500">
+                {formik.errors.phoneNumber}
+              </p>
+            )}
+          </div>
 
-        <div className="mt-6">
-          <FormInput
-            placeholder="شماره موبایل"
-            type="tel"
-            value={phoneNumber}
-            onChange={(e) => setPhoneNumber(e.target.value)}
-          />
-        </div>
+          <div className="mt-5">
+            <FormInput
+              placeholder="رمز عبور"
+              type="password"
+              name="password"
+              value={formik.values.password}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={Boolean(formik.touched.password && formik.errors.password)}
+            />
+            {formik.touched.password && formik.errors.password && (
+              <p className="mt-1 text-xs text-red-500">
+                {formik.errors.password}
+              </p>
+            )}
+          </div>
 
-        <div className="mt-5">
-          <FormInput
-            placeholder="رمز عبور"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </div>
+          <div className="mt-5">
+            <FormInput
+              placeholder="تکرار رمز عبور"
+              type="password"
+              name="confirmPassword"
+              value={formik.values.confirmPassword}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={Boolean(
+                formik.touched.confirmPassword && formik.errors.confirmPassword,
+              )}
+            />
+            {formik.touched.confirmPassword &&
+              formik.errors.confirmPassword && (
+                <p className="mt-1 text-xs text-red-500">
+                  {formik.errors.confirmPassword}
+                </p>
+              )}
+          </div>
 
-        <div className="mt-5">
-          <FormInput
-            placeholder="تکرار رمز عبور"
-            type="password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-          />
-        </div>
-
-        {serverError && (
-          <p className="mt-4 text-sm text-red-500" role="alert">
-            {serverError}
-          </p>
-        )}
-
-        <AuthButton
-          onClick={handleRegister}
-          disabled={registerMutation.isPending}
-        >
-          {registerMutation.isPending ? "در حال ثبت‌نام..." : "ثبت نام"}
-        </AuthButton>
+          <AuthButton type="submit" disabled={registerMutation.isPending}>
+            {registerMutation.isPending ? "در حال ثبت‌نام..." : "ثبت نام"}
+          </AuthButton>
+        </form>
 
         <div className="mt-5 text-center text-sm">
-          <span className="text-gray-600">حساب کاربری دارید؟</span>
+          <span className="text-[#353535]">حساب کاربری دارید؟</span>
           <button
             type="button"
             onClick={() => navigate("/login")}

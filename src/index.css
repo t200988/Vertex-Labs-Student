@@ -1,6 +1,5 @@
 @import "tailwindcss";
 @import "@heroui/styles";
-<<<<<<< HEAD
 @custom-variant dark (&:where(.dark, .dark *));
 
  @font-face {
@@ -23,32 +22,7 @@
   --text-title: clamp(16px, 2vw, 24px);  
  --text-subtitle: clamp(12px, 1.5vw, 16px);
  --text-smalSubtitle: clamp(10px, 1.5vw, 14px); 
-}
-
-
-@keyframes cardsEnter {
-  from {
-    opacity: 0;
-    transform: translateX(100px) scale(0.95);
-    filter: blur(4px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0) scale(1);
-    filter: blur(0);
-  }
-}
-
-.cards-animation {
-  animation: cardsEnter 1.5s cubic-bezier(0.3, 1, 0.3, 1) both;
-}
-
-.cards-animation > *:nth-child(1) { animation-delay: 0ms; }
-.cards-animation > *:nth-child(2) { animation-delay: 100ms; }
-.cards-animation > *:nth-child(3) { animation-delay: 200ms; }
-.cards-animation > *:nth-child(4) { animation-delay: 300ms; }
-
+} 
 
 :root {
   font-family: Arial, sans-serif;
@@ -73,6 +47,7 @@ body {
   min-width: 320px;
   min-height: 100vh;
   font-family: "Estedad", sans-serif;
+  background-color: #F3F4F6;
 }
 
 button,
@@ -103,26 +78,223 @@ img {
   color: #f9fafb;
 }
 
-.dark :where(.bg-white, .bg-\[\#EEFFFC\]) {
+.dark :where(.bg-white, .bg-\[\#F3F4F6\], .bg-\[\#F3F4F6\]) {
   background-color: #1f2937;
 }
-
-.dark :where(.text-black, .text-gray-900) {
+.dark :where(.bg-\[\#ffffff\], .bg-\[\#EEFFFC\], .bg-\[\#f0f1f3\]) {
+  background-color: #111827;
+}
+.dark :where(.text-black, .text-gray-900, .text-\[\#1E1E1E\]) {
   color: #f9fafb;
 }
+
 .dark .text-\[\#353535\] {
   color: #ffffff;
 }
 
+@keyframes cardsEnter {
+  from {
+    opacity: 0;
+    transform: translateX(100px) scale(0.95);
+    filter: blur(4px);
+  }
 
-
-
-
-=======
-
-@custom-variant dark (&:where(.dark, .dark *));
-
-@theme inline{
-  --color-background:var(--background)
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    filter: blur(0);
+  }
 }
->>>>>>> e4815128aebeae99fb4b2a0d2af3baac654e7012
+
+.cards-animation {
+  animation: cardsEnter 1.5s cubic-bezier(0.3, 1, 0.3, 1) both;
+}
+
+.cards-animation > *:nth-child(1) { animation-delay: 0ms; }
+.cards-animation > *:nth-child(2) { animation-delay: 100ms; }
+.cards-animation > *:nth-child(3) { animation-delay: 200ms; }
+.cards-animation > *:nth-child(4) { animation-delay: 300ms; }
+
+
+
+/* ظرف اصلی */
+.vertex-toast {
+  position: relative !important;
+  overflow: hidden !important;
+  min-height: 40px !important;
+  padding: 16px 18px 21px !important;
+  border-radius: 20px !important;
+  direction: rtl !important;
+  font-family: "Estedad", sans-serif !important;
+  backdrop-filter: blur(40px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
+
+/* موفقیت */
+.vertex-toast[data-type="success"] {
+  background: linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0.97),
+    rgba(226, 250, 243, 0.96)
+  ) !important;
+  border: 1px solid rgba(0, 143, 122, 0.22) !important;
+  box-shadow:
+    0 12px 35px rgba(0, 143, 122, 0.12),
+    0 0 25px rgba(0, 143, 122, 0.07) !important;
+}
+
+/* خطا */
+.vertex-toast[data-type="error"] {
+  background: linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0.97),
+    rgba(255, 235, 239, 0.96)
+  ) !important;
+  border: 1px solid rgba(239, 68, 68, 0.2) !important;
+  box-shadow:
+    0 12px 35px rgba(239, 68, 68, 0.11),
+    0 0 25px rgba(239, 68, 68, 0.06) !important;
+}
+
+/* آیکون دایره‌ای */
+.vertex-toast [data-icon] {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 50% !important;
+  background: rgba(0, 143, 122, 0.13) !important;
+  color: #008f7a !important;
+}
+
+.vertex-toast[data-type="error"] [data-icon] {
+  background: rgba(239, 68, 68, 0.12) !important;
+  color: #ef4444 !important;
+}
+
+.vertex-toast [data-icon] svg {
+  width: 19px !important;
+  height: 19px !important;
+}
+
+/* عنوان */
+.vertex-toast [data-title] {
+  font-family: "Estedad", sans-serif !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #20252b !important;
+  line-height: 1.8 !important;
+}
+
+/* توضیحات */
+.vertex-toast [data-description] {
+  font-family: "Estedad", sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 400 !important;
+  color: #777e8c !important;
+  line-height: 1.7 !important;
+  margin-top: 2px !important;
+}
+
+/* نوار پیشرفت */
+.vertex-toast::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 100%;
+  height: 4px;
+  border-radius: 10px;
+  background: #008f7a;
+  transform-origin: right;
+  animation: vertex-toast-progress 2000ms linear forwards;
+}
+
+.vertex-toast[data-type="error"]::after {
+  background: #ef4444;
+}
+
+@keyframes vertex-toast-progress {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* ورود Toast */
+[data-sonner-toaster][data-x-position="center"] {
+  top: 20px !important;
+}
+
+
+
+@keyframes registerHintIn {
+  from {
+    opacity: 0;
+    scale: 0.95;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.animate-register-hint {
+  animation: registerHintIn 400ms ease-out both;
+  transform-origin: top center;
+}
+
+
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    #f3f3f3 25%,
+    #fafafa 50%,
+    #eeeeee 75%
+  );
+  background-size: 1000px 100%;
+  animation: shimmer 2s infinite linear;
+}
+.skeleton-shimmer-green {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.12) 25%,
+    rgba(255, 255, 255, 0.35) 50%,
+    rgba(255, 255, 255, 0.12) 75%
+  );
+  background-size: 1000px 100%;
+  animation: shimmer 2s infinite linear;
+}
+
+label.checkbox__content[data-selected="true"]
+  span[data-slot="checkbox-control"] {
+  background-color: #008c78 !important;
+  border-color: #008c78 !important;
+}
+
+label.checkbox__content[data-selected="true"]
+  span[data-slot="checkbox-indicator"] {
+  color: white !important;
+}
+label.checkbox__content:focus-within
+  span[data-slot="checkbox-control"] {
+  outline: none !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}

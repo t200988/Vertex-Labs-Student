@@ -1,7 +1,10 @@
 // import React from 'react'
 import AppButton from "../Common/AppButton";
 import hero from "../../assets/Images/hero.png";
+import { ArrowUpLeftIcon } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 const Hero = () => {
+    const navigate = useNavigate();
   return (
     <section className="w-full bg-[#EEFFFC]">
       <div className="mx-auto flex max-w-7xl flex-col-reverse items-center gap-8 px-4 py-8 md:flex-row md:gap-6 md:px-6 md:py-1">
@@ -18,8 +21,9 @@ const Hero = () => {
             روش‌های مدرن و کارآمد، به سرعت رشد کنید!
           </p>
 
-          <AppButton className="mt-5 w-full justify-center text-subtitle bg-[#005B77] text-white md:w-auto">
-            به جمع حرفه ای ها بپیوندید
+          <AppButton onClick={() => navigate("/course")} className="mt-5 w-full h-11 items-center justify-center text-subtitle bg-[#005B77] text-white md:w-auto">
+            به جمع حرفه ای ها بپیوندید{" "}
+            <ArrowUpLeftIcon size={50} strokeWidth={4} className="h-5! w-5! font-bold" />
           </AppButton>
         </div>
 

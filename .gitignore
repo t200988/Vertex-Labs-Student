@@ -22,10 +22,3 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-<<<<<<< HEAD
-=======
-# Environment variables
-.env
-.env.*
-!.env.example
->>>>>>> e4815128aebeae99fb4b2a0d2af3baac654e7012

@@ -10,17 +10,17 @@ const useCourses = (
   endDate = ""
 ) => {
   return useQuery({
-    queryKey: [
+  queryKey: [
   "courses",
   pageNumber,
   rowsOfPage,
-  query,
+  query.trim(),
   startDate,
   endDate,
 ],
 
 queryFn: () =>
-  getCourses(pageNumber, rowsOfPage, query, startDate, endDate),
+ getCourses(pageNumber, rowsOfPage, query.trim(), startDate, endDate)
   });
 };
 
