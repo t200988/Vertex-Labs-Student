@@ -4,6 +4,8 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useState } from "react";
 import Loading from "../Components/auth/Loading";
 import NotFound from "../Components/auth/NotFound";
 
+const GeminiTTSTest = lazy(() => import("../GeminiTTSTest"));
+
 // صفحه اصلی
 const HomePage = lazy(() => import("../Pages/HomePage"));
 
@@ -185,7 +187,8 @@ function AppRoutes() {
             <Route path="security-settings" element={<SecuritySetting />} />
             <Route path="logout" element={<LogOut />} />
           </Route>
-
+          {/* تست Gemini TTS */}
+          <Route path="/gemini-tts-test" element={<GeminiTTSTest />} />
           {/* مسیر نامعتبر */}
           <Route path="*" element={<NotFound />} />
         </Routes>

@@ -20,8 +20,8 @@ import CourseStats from "../../Components/CourseDetails/CourseStats";
 import InstructorCard from "../../Components/CourseDetails/InstructorCard";
 import CourseDescribtion from "../../Components/CourseDetails/CourseDescribtion";
 import CourseReviews from "../../Components/CourseDetails/CourseReviews";
-import Footer from "../../Components/Layout/Footer";
 import CourseInformation from "../../Components/CourseDetails/CourseInformation";
+import Footer from "../../Components/Layout/Footer";
 import BackToTop from "../../Components/Common/BackToTop";
 
 const CourseDetails = () => {
@@ -122,7 +122,10 @@ const CourseDetails = () => {
                   now={data?.courseStatusName ?? "-"}
                 />
 
-                <CourseDescribtion discribtion={descriptionBlocks} />
+                <CourseDescribtion
+  discribtion={descriptionBlocks}
+  title={data?.title}
+/>
               </>
             )}
             {activeTab === "reviews" && <CourseReviews courseId={id} />}

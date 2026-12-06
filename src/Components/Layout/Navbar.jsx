@@ -165,22 +165,21 @@ function Navbar({ variant = "light" }) {
                 <div className="absolute top-full left-0 right-auto z-70 mt-3 w-[min(16rem,calc(100vw-2rem))] rounded-xl bg-white p-3 text-right shadow-xl ring-1 ring-gray-200 sm:left-auto sm:right-1/2 sm:w-64 sm:translate-x-1/2 sm:p-4 animate-register-hint">
                   <div className="mb-2 flex items-center gap-2">
                     <span className="text-sm font-bold leading-6 text-[#008C78] sm:text-base">
-                      😐
+                      🤨
                     </span>
                     <span className="font-bold text-[#008C78]">
-                      هنوز ثبت نام نکردی کصخل؟
+                      هنوز ثبت نام نکردی؟
                     </span>
                   </div>
 
                   <p className="text-xs leading-6 text-gray-600 sm:text-sm">
-                    برای استفاده از امکانات این سایت باید ثبت نام کنی خار مغزتو
-                    گاییدم!
+                 برای استفاده از امکانات این سایت باید ثبت نام کنی !
                   </p>
 
                   <button
                     type="button"
                     onClick={() => setShowRegisterHint(false)}
-                    className="absolute left-2 top-2 text-gray-400 hover:text-gray-700"
+                    className="absolute left-2 cursor-pointer top-2 text-gray-400 hover:text-gray-700"
                     aria-label="بستن پیام"
                   >
                     ✕
@@ -205,7 +204,7 @@ function Navbar({ variant = "light" }) {
           )}
         </div>
       </div>
-      \
+      
       <SearchResultsModal
         isOpen={isSearchModalOpen}
         onClose={() => setIsSearchModalOpen(false)}

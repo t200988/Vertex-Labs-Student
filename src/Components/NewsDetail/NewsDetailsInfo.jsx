@@ -1,3 +1,4 @@
+import TextToSpeech from "../Common/TextToSpeech";
 const NewsDetailsInfo = ({ news }) => {
   let content = { blocks: [] };
   let plainText = "";
@@ -14,8 +15,33 @@ const NewsDetailsInfo = ({ news }) => {
     plainText = news?.describe || "";
   }
 
+  const readableText = plainText
+  ? plainText
+  : content.blocks
+      .filter((block) =>
+        ["header", "paragraph", "list", "quote"].includes(block.type)
+      )
+      .map((block) => {
+        if (block.type === "list") {
+          return block.data.items
+            ?.map((item) =>
+              typeof item === "string" ? item : item.content
+            )
+            .join(". ");
+        }
+
+        return block.data.text;
+      })
+      .filter(Boolean)
+      .join(". ");
+
   return (
     <div className="w-full min-w-0">
+      {readableText && (
+  <div className="mb-5">
+    <TextToSpeech text={readableText} />
+  </div>
+)}
       {/* نمایش متن ساده */}
       {plainText && (
         <p className="mt-5 whitespace-pre-line text-[clamp(13px,1.2vw,15px)] leading-8 text-[#757474]">

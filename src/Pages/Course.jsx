@@ -1,6 +1,7 @@
 import Navbar from "../Components/Layout/Navbar";
 import Footer from "../Components/Layout/Footer";
 import AppButton from "../Components/Common/AppButton";
+import useCompareCourses from "../hooks/CourseDetail/useCompareCourses";
 import { ChevronDown, Check } from "lucide-react";
 import {
   ChevronUp,
@@ -195,7 +196,125 @@ const SortDropdown = ({ value, onChange, options, width = "w-32" }) => {
     </div>
   );
 };
+// import ها ...
+
+const getCourseDescription = (describe) => {
+  try {
+    const parsed =
+      typeof describe === "string"
+        ? JSON.parse(describe)
+        : describe;
+
+    return (parsed?.blocks ?? [])
+      .filter((block) => block.type === "paragraph")
+      .map((block) => block.data?.text)
+      .filter(Boolean)
+      .join("\n");
+  } catch {
+    return "";
+  }
+};
+
 const Course = () => {
+  const [isCompareModalOpen, setIsCompareModalOpen] = useState(false);
+  const [selectedCourses, setSelectedCourses] = useState([]);
+
+  const selectedCourseIds = selectedCourses.map(
+  (course) => course.courseId
+);
+
+const compareQueries = useCompareCourses(selectedCourseIds);
+
+const isCompareLoading = compareQueries.some(
+  (query) => query.isLoading
+);
+
+const hasCompareError = compareQueries.some(
+  (query) => query.isError
+);
+
+const detailedCourses = compareQueries
+  .map((query) => query.data)
+  .filter(Boolean);
+
+  const comparableCourses = detailedCourses.map((course) => ({
+  courseId: course.courseId,
+  title: course.title,
+  description: getCourseDescription(course.describe),
+  rating: course.courseRate ?? null,
+  studentCount: course.studentCount ?? null,
+  level: course.courseLevelName ?? "-",
+  status: course.courseStatusName ?? "-",
+}));
+
+const isCompareReady =
+  selectedCourses.length >= 2 &&
+  comparableCourses.length === selectedCourses.length &&
+  !isCompareLoading &&
+  !hasCompareError;
+
+const compareButtonDisabled = !isCompareReady;
+const [comparisonAnalysis, setComparisonAnalysis] = useState("");
+const [isAnalysisLoading, setIsAnalysisLoading] = useState(false);
+const [analysisError, setAnalysisError] = useState("");
+
+const handleCompareAnalysis = async () => {
+  if (!isCompareReady) return;
+
+  setIsAnalysisLoading(true);
+  setAnalysisError("");
+  setComparisonAnalysis("");
+
+  try {
+    const response = await fetch(
+      "http://localhost:3001/api/compare-courses",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          courses: comparableCourses,
+        }),
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "خطا در تحلیل دوره‌ها");
+    }
+
+    setComparisonAnalysis(data.content);
+  } catch (error) {
+    console.error("Course Comparison Error:", error);
+    setAnalysisError(error.message);
+  } finally {
+    setIsAnalysisLoading(false);
+  }
+};
+
+  console.log("Compare Courses Details:", detailedCourses);
+
+  const toggleCompare = (course) => {
+  setSelectedCourses((prev) => {
+    const isSelected = prev.some(
+      (item) => item.courseId === course.courseId
+    );
+
+    if (isSelected) {
+      return prev.filter(
+        (item) => item.courseId !== course.courseId
+      );
+    }
+
+    if (prev.length >= 4) {
+      return prev;
+    }
+
+    return [...prev, course];
+  });
+};
   const [currentPage, setCurrentPage] = useState(1);
   const [viewMode, setViewMode] = useState("grid");
   const [sortBy, setSortBy] = useState("newest");
@@ -459,15 +578,20 @@ const Course = () => {
               </p>
             )}
 
-            {!isLoading &&
-              !isError &&
-              sortedCourses.map((course) => (
-                <CourseCards
-                  key={course.courseId}
-                  course={course}
-                  viewMode={viewMode}
-                />
-              ))}
+{!isLoading &&
+  !isError &&
+  sortedCourses.map((course) => (
+    <CourseCards
+      key={course.courseId}
+      course={course}
+      viewMode={viewMode}
+      isSelected={selectedCourses.some(
+        (item) => item.courseId === course.courseId
+      )}
+      onToggleCompare={() => toggleCompare(course)}
+      isCompareLimitReached={selectedCourses.length >= 4}
+    />
+  ))}
           </div>
 
           {/* صفحه‌بندی */}
@@ -752,6 +876,166 @@ const Course = () => {
 
       <Footer />
       <BackToTop />
+      {/* Floating Compare Bar */}
+{selectedCourses.length >= 2 && (
+  <div className="fixed bottom-6 left-1/2 z-50 flex w-[calc(100%-32px)] max-w-xl -translate-x-1/2 items-center justify-between gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-2xl">
+    <div>
+      <p className="font-bold text-gray-800">
+        مقایسه دوره‌ها
+      </p>
+
+      <p className="mt-1 text-sm text-gray-500">
+        {selectedCourses.length} دوره انتخاب شده
+      </p>
+    </div>
+
+    <button
+    
+    disabled={compareButtonDisabled}
+      onClick={() => setIsCompareModalOpen(true)}
+className="shrink-0 rounded-xl bg-[#008C78] px-5 py-3 font-bold text-white transition hover:bg-[#007565] disabled:cursor-not-allowed disabled:opacity-50"    >
+      مقایسه دوره‌ها
+    </button>
+  </div>
+)}
+
+{/* Course Comparison Modal */}
+{isCompareModalOpen && (
+  <div
+    className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
+    onClick={() => setIsCompareModalOpen(false)}
+  >
+    <div
+      dir="rtl"
+      className="max-h-[90vh] w-full max-w-5xl overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl"
+      onClick={(e) => e.stopPropagation()}
+    >
+      {/* Modal Header */}
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold text-gray-800">
+            مقایسه دوره‌ها
+          </h2>
+          <p className="mt-2 text-sm text-gray-500">
+            مقایسه {selectedCourses.length} دوره انتخاب‌شده
+          </p>
+        </div>
+
+        <button
+          onClick={() => setIsCompareModalOpen(false)}
+          className="rounded-full bg-gray-100 px-4 py-2 text-xl text-gray-600 hover:bg-gray-200"
+        >
+          ×
+        </button>
+      </div>
+
+      {/* Comparison Table */}
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[600px] border-collapse text-right">
+          <thead>
+            <tr className="bg-gray-50">
+              <th className="border p-4">ویژگی</th>
+
+{comparableCourses.map((course) => (
+  <th
+    key={course.courseId}
+    className="border p-4 text-[#008C78]"
+  >
+    {course.title || "بدون عنوان"}
+  </th>
+))}
+            </tr>
+          </thead>
+
+          <tbody>
+            {[
+  {
+    label: "سطح دوره",
+    value: (course) => course.level || "ثبت نشده",
+  },
+  {
+    label: "امتیاز",
+    value: (course) =>
+      course.rating != null
+        ? `${Number(course.rating).toFixed(1)} از 5`
+        : "ثبت نشده",
+  },
+  {
+    label: "تعداد دانشجو",
+    value: (course) =>
+      course.studentCount != null
+        ? course.studentCount.toLocaleString("fa-IR")
+        : "ثبت نشده",
+  },
+  {
+    label: "وضعیت دوره",
+    value: (course) => course.status || "ثبت نشده",
+  },
+  {
+    label: "محتوای دوره",
+    value: (course) => course.description || "توضیحی ثبت نشده",
+  },
+].map((feature) => (
+              <tr key={feature.label}>
+                <td className="border bg-gray-50 p-4 font-bold">
+                  {feature.label}
+                </td>
+
+                {comparableCourses.map((course) => (
+                  <td
+                    key={course.courseId}
+                    className="border p-4 text-sm leading-7 text-gray-700"
+                  >
+                    {feature.value(course)}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* AI Analysis - Next Step */}
+<div className="mt-8 rounded-2xl border border-[#008C78]/20 bg-[#EEFFFC] p-5">
+  <div className="flex items-center justify-between gap-4">
+    <h3 className="text-lg font-bold text-[#008C78]">
+      تحلیل هوشمند دوره‌ها
+    </h3>
+
+    <button
+      onClick={handleCompareAnalysis}
+      disabled={isAnalysisLoading || !isCompareReady}
+      className="rounded-xl bg-[#008C78] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#007565] disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      {isAnalysisLoading
+        ? "در حال تحلیل..."
+        : comparisonAnalysis
+          ? "تحلیل دوباره"
+          : "شروع تحلیل هوشمند"}
+    </button>
+  </div>
+
+  {isAnalysisLoading && (
+    <p className="mt-4 text-sm text-gray-600">
+      هوش مصنوعی در حال بررسی و مقایسه دوره‌هاست...
+    </p>
+  )}
+
+  {analysisError && (
+    <p className="mt-4 text-sm text-red-600">
+      {analysisError}
+    </p>
+  )}
+
+  {comparisonAnalysis && (
+    <div className="mt-5 whitespace-pre-wrap text-sm leading-8 text-gray-700">
+      {comparisonAnalysis}
+    </div>
+  )}
+</div>
+    </div>
+  </div>
+)}
     </div>
   );
 };

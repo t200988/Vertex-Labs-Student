@@ -10,7 +10,14 @@ import { useAddFavoriteCourse } from "../../hooks/Dashboard/useAddFavoriteCourse
 import { useDeleteFavoriteCourse } from "../../hooks/Dashboard/useDeleteFavoriteCourse";
 import { Tooltip } from "@heroui/react";
 
-const CourseCards = ({ course, viewMode = "grid", onCourseClick }) => {
+const CourseCards = ({
+  course,
+  viewMode = "grid",
+  onCourseClick,
+  isSelected = false,
+  onToggleCompare,
+  isCompareLimitReached = false,
+}) => {
   const courseId = course?.courseId;
   const isList = viewMode === "list";
   console.log("FULL COURSE:", course);
@@ -73,6 +80,25 @@ const CourseCards = ({ course, viewMode = "grid", onCourseClick }) => {
           : "flex h-110 min-h-90 w-full flex-col p-0 hover:-translate-y-2"
       }`}
     >
+
+      {/* Compare Checkbox */}
+<div
+  className="absolute left-4 top-4 z-20 rounded-lg bg-white px-3 py-2 shadow-md"
+  onClick={(e) => e.stopPropagation()}
+>
+  <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+    <input
+      type="checkbox"
+      checked={isSelected}
+      disabled={!isSelected && isCompareLimitReached}
+      onChange={onToggleCompare}
+      onClick={(e) => e.stopPropagation()}
+      className="h-4 w-4 cursor-pointer accent-[#008C78] disabled:cursor-not-allowed"
+    />
+    مقایسه
+  </label>
+</div>
+
       {/* Image */}
       <img
         src={Course1}
