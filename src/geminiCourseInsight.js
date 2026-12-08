@@ -1,5 +1,5 @@
 const generateCourseInsight = async (title, description) => {
-  const response = await fetch("http://localhost:3001/api/course-insight", {
+  const response = await fetch("/api/course-insight", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
