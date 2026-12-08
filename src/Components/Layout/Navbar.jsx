@@ -168,12 +168,12 @@ function Navbar({ variant = "light" }) {
                       🤨
                     </span>
                     <span className="font-bold text-[#008C78]">
-                      هنوز ثبت نام نکردی؟
+                      هنوز ثبت نام نکردی بلا؟
                     </span>
                   </div>
 
                   <p className="text-xs leading-6 text-gray-600 sm:text-sm">
-                 برای استفاده از امکانات این سایت باید ثبت نام کنی !
+                    برای استفاده از امکانات این سایت باید ثبت نام کنی برار !
                   </p>
 
                   <button
@@ -204,7 +204,7 @@ function Navbar({ variant = "light" }) {
           )}
         </div>
       </div>
-      
+
       <SearchResultsModal
         isOpen={isSearchModalOpen}
         onClose={() => setIsSearchModalOpen(false)}

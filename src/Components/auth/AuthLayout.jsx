@@ -1,9 +1,10 @@
+import ThemeToggle from "../../Components/Common/ThemeToggle";
 
 function AuthLayout({ children, image }) {
   return (
     <div
       dir="rtl"
-      className="flex min-h-screen items-center justify-center bg-[#F2F2F2] p-3 sm:p-5 lg:p-8"
+      className="flex min-h-screen items-center justify-center p-3 sm:p-5 lg:p-8"
     >
       {/* کارت اصلی */}
       <div className="w-full max-w-275 min-h-[clamp(500px,70vh,540px)] overflow-hidden rounded-[clamp(20px,3vw,45px)] bg-white shadow-[8px_10px_20px_rgba(0,0,0,0.15)]">
@@ -18,9 +19,11 @@ function AuthLayout({ children, image }) {
 
           {/* بخش تصویر */}
           <div className="relative order-1 min-h-[clamp(360px,55vh,500px)] rounded-[clamp(20px,3vw,35px)] bg-[#EFFFFC] md:order-2 md:min-h-full">
-
             {/* تصویر و متن معرفی */}
-            <div className="flex h-full flex-col items-center px-3 pb-6 pt-12 sm:px-5 md:pt-10">
+            <div className="relative flex h-full flex-col items-center px-3 pb-6 pt-12 sm:px-5 md:pt-10">
+              <div className="absolute left-5 top-5">
+                <ThemeToggle />
+              </div>
               {image && (
                 <img
                   src={image}

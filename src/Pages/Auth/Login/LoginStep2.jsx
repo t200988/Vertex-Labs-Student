@@ -80,7 +80,7 @@ function LoginStep2() {
         </p>
 
         {email && (
-          <p dir="ltr" className="mt-3 text-center text-sm text-gray-600">
+          <p dir="ltr" className="mt-3 text-center text-sm text-[#848484]">
             {email}
           </p>
         )}
