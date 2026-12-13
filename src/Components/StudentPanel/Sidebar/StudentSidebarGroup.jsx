@@ -43,7 +43,7 @@ const StudentSidebarGroup = () => {
           />
 
           <span
-            className={`text-subtitle ${
+            className={`text-subtitle cursor-pointer ${
               isCommentsRoute
                 ? "font-bold text-black"
                 : "font-normal text-[#848484]"
@@ -60,19 +60,31 @@ const StudentSidebarGroup = () => {
           />
         </button>
 
-        {isCommentsRoute && (
-          <div className="mt-2 flex flex-col gap-3 pr-10">
-            <NavLink to="/student/my-courses-comments" className={subLinkClass}>
-              <span className="h-4 w-4 rounded-full border border-current" />
-              دیدگاه‌های من در دوره‌ها
-            </NavLink>
+<div
+  className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${
+    isCommentsRoute ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+  }`}
+>
+  <div className="overflow-hidden">
+    <div
+      className={`mt-2 flex flex-col gap-3 pr-10 transition-all duration-300 ease-in-out ${
+        isCommentsRoute
+          ? "translate-y-0 opacity-100"
+          : "-translate-y-2 opacity-0"
+      }`}
+    >
+      <NavLink to="/student/my-courses-comments" className={subLinkClass}>
+        <span className="h-4 w-4 rounded-full border border-current" />
+        دیدگاه‌های من در دوره‌ها
+      </NavLink>
 
-            <NavLink to="/student/my-news-comments" className={subLinkClass}>
-              <span className="h-4 w-4 rounded-full border border-current" />
-              دیدگاه‌های من در اخبار
-            </NavLink>
-          </div>
-        )}
+      <NavLink to="/student/my-news-comments" className={subLinkClass}>
+        <span className="h-4 w-4 rounded-full border border-current" />
+        دیدگاه‌های من در اخبار
+      </NavLink>
+    </div>
+  </div>
+</div>
       </div>
 
       {/* علاقه‌مندی‌های من */}
@@ -96,7 +108,7 @@ const StudentSidebarGroup = () => {
           />
 
           <span
-            className={`text-smalSubtitle ${
+            className={`text-smalSubtitle cursor-pointer ${
               isFavoritesRoute
                 ? "font-bold text-black"
                 : "font-normal text-[#848484]"
@@ -113,19 +125,31 @@ const StudentSidebarGroup = () => {
           />
         </button>
 
-        {isFavoritesRoute && (
-          <div className="mt-2 flex flex-col gap-3 pr-10">
-            <NavLink to="/student/favorite-courses" className={subLinkClass}>
-              <span className="h-4 w-4 rounded-full border border-current" />
-              دوره‌های مورد علاقه من
-            </NavLink>
+<div
+  className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${
+    isFavoritesRoute ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+  }`}
+>
+  <div className="overflow-hidden">
+    <div
+      className={`mt-2 flex flex-col gap-3 pr-10 transition-all duration-300 ease-in-out ${
+        isFavoritesRoute
+          ? "translate-y-0 opacity-100"
+          : "-translate-y-2 opacity-0"
+      }`}
+    >
+      <NavLink to="/student/favorite-courses" className={subLinkClass}>
+        <span className="h-4 w-4 rounded-full border border-current" />
+        دوره‌های مورد علاقه من
+      </NavLink>
 
-            <NavLink to="/student/favorite-news" className={subLinkClass}>
-              <span className="h-4 w-4 rounded-full border border-current" />
-              اخبار مورد علاقه من
-            </NavLink>
-          </div>
-        )}
+      <NavLink to="/student/favorite-news" className={subLinkClass}>
+        <span className="h-4 w-4 rounded-full border border-current" />
+        اخبار مورد علاقه من
+      </NavLink>
+    </div>
+  </div>
+</div>
       </div>
     </div>
   );

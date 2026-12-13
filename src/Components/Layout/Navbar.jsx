@@ -1,7 +1,7 @@
 import AppButton from "../Common/AppButton";
 import SearchBar from "../Common/SearchBar";
 import logo from "../../assets/Images/logo.png";
-import ThemeToggle from "../Common/ThemeToggle";
+import ThemeToggle from "../Common/CircularThemeToggle";
 import { useNavigate, useLocation } from "react-router-dom";
 import { useState, useEffect } from "react";
 import useProfileInfo from "../../hooks/Dashboard/useProfileInfo";
@@ -74,7 +74,7 @@ function Navbar({ variant = "light" }) {
         variant === "mint" ? "bg-[#EEFFFC]" : "bg-[#F3F4F6]"
       }`}
     >
-      <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-3 px-[clamp(12px,2vw,24px)] pt-[clamp(12px,1.5vw,20px)] pb-[clamp(4px,0.6vw,8px)] lg:flex-nowrap">
+      <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-3 px-[clamp(12px,2vw,24px)] pt-[clamp(12px,1.5vw,20px)] pb-[clamp(4px,0.6vw,8px)] lg:grid lg:grid-cols-[auto_auto_minmax(0,1fr)_auto] lg:items-center lg:justify-normal lg:gap-x-4">
         {/* Logo */}
         <div className="flex shrink-0 items-center gap-2">
           <img
@@ -120,18 +120,22 @@ function Navbar({ variant = "light" }) {
           >
             اخبار
           </a>
-        </div>
-
-        {/* Theme Toggle */}
-
-        <div className="mr-auto shrink-0 lg:mr-54">
-          <ThemeToggle />
+                              <a
+            onClick={() => navigate("/contactus")}
+            className={`whitespace-nowrap text-subtitle ${
+              location.pathname.startsWith("/contactus")
+                ? "font-bold text-[#008C78]"
+                : ""
+            }`}
+          >
+            ارتباط با ما
+          </a>
         </div>
 
         {/* Search */}
         <div
           dir="ltr"
-          className="relative z-60 order-last w-full min-w-0 lg:order-none lg:mr-auto lg:w-[clamp(500px,30vw,600px)] lg:shrink"
+          className="relative z-60 order-last w-full min-w-0 lg:order-none lg:w-full lg:min-w-0"
         >
           <SearchBar
             value={search}
@@ -144,8 +148,9 @@ function Navbar({ variant = "light" }) {
           />
         </div>
 
-        {/* Login / Profile */}
+                {/* Login / Profile */}
         <div className="flex shrink-0 items-center gap-3">
+          <ThemeToggle />
           {isLoggedIn ? (
             <button
               type="button"

@@ -298,3 +298,14 @@ label.checkbox__content:focus-within
   box-shadow: none !important;
   background-image: none !important;
 }
+
+
+/* Smooth theme transition
+html,
+body,
+#root,
+#root * {
+  transition-property: background-color, border-color, color, fill, stroke;
+  transition-duration: 200ms;
+  transition-timing-function: ease-in-out;
+} */

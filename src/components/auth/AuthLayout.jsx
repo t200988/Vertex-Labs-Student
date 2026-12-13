@@ -1,4 +1,4 @@
-import ThemeToggle from "../../Components/Common/ThemeToggle";
+import ThemeToggle from "../../Components/Common/CircularThemeToggle";
 
 function AuthLayout({ children, image }) {
   return (

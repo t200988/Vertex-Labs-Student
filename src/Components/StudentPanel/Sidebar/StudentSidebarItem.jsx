@@ -4,9 +4,12 @@ import {
   UserRound,
   BookOpenText,
   BookMarked,
+  CalendarDays,
   CreditCard,
   Shield,
   LogOut,
+  Bell,
+  ClipboardList,
 } from "lucide-react";
 import { toast } from "sonner";
 import StudentSidebarGroup from "./StudentSidebarGroup";
@@ -60,6 +63,21 @@ const StudentSidebarItem = ({ onNavigate, onLogoutClick }) => {
       icon: CreditCard,
       to: "/student/my-payments",
     },
+    {
+      title: "کلاس های من",
+      icon: CalendarDays,
+      to: "/student/my-class",
+    },    
+{
+  title: "اعلان های من",
+  icon: Bell,
+  to: "/student/my-notification",
+},
+{
+  title: "تکالیف من",
+  icon: ClipboardList,
+  to: "/student/my-home-work",
+},     
   ];
 
   const generalItems = [
@@ -119,7 +137,7 @@ const StudentSidebarItem = ({ onNavigate, onLogoutClick }) => {
   };
 
   return (
-    <div className="flex flex-col">
+    <div className="flex h-full min-h-0 flex-col">
       {/* لوگوی آکادمی */}
       <div className="flex shrink-0 items-center gap-2">
         <img
@@ -134,7 +152,7 @@ const StudentSidebarItem = ({ onNavigate, onLogoutClick }) => {
       </div>
 
       {/* منوی اصلی */}
-      <div className="mt-10 flex flex-col pr-3">
+      <div className="mt-10 min-h-0 flex-1 overflow-y-auto pr-3">
         <div className="text-subtitle text-black">منو</div>
 
         {menuItems.map(renderItem)}
