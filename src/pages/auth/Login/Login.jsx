@@ -10,6 +10,7 @@ import AuthButton from "../../../Components/auth/AuthButton";
 import Loading from "../../../Components/auth/Loading";
 import NotFound from "../../../Components/auth/NotFound";
 import useLogin from "../../../hooks/auth/useLogin";
+import { Link } from "react-router-dom";
 
 import loginImage from "../../../assets/Images/Auth/login-image.png";
 
@@ -210,6 +211,16 @@ const Login = () => {
             ثبت نام
           </button>
         </div>
+        <Link to="https://vertex-labs-admin-sigma.vercel.app">
+          <div>
+            <button
+              type="button"
+              className="mr-40 font-bold cursor-pointer text-[#009E89]"
+            >
+              ادمین هستم
+            </button>
+          </div>
+        </Link>
       </div>
     </AuthLayout>
   );

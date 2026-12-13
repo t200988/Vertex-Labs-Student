@@ -1,4 +1,4 @@
-import ThemeToggle from "../../Common/ThemeToggle";
+import ThemeToggle from "../../Common/CircularThemeToggle";
 import StudentAccountDropdown from "./StudentAccountDropdown";
 import pinki from "../../../assets/Images/Dashboard/pinki.jpg";
 import { House, Menu } from "lucide-react";
