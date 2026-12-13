@@ -2,7 +2,7 @@ import axios from "./axios";
 
 export const getNewsDetail = async (newsId) => {
   const response = await axios.get(
-    `http://87.107.2.216:3001/News/${newsId}`
+    `/News/${newsId}`
   );
 
   return response.data;

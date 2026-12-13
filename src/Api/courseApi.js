@@ -8,15 +8,15 @@ const getCourses = async (
   startDate = "",
   endDate = ""
 ) => {
-  const response = await api.get("http://87.107.2.216:3001/Home/GetCoursesWithPagination", {
+  const response = await api.get("/Home/GetCoursesWithPagination", {
     params: {
-     PageNumber: pageNumber,
-     RowsOfPage: rowsOfPage,
-     Query: query.trim() || undefined,
-     StartDate: startDate || undefined,
-     EndDate: endDate || undefined,
-     
-},
+      PageNumber: pageNumber,
+      RowsOfPage: rowsOfPage,
+      Query: query.trim() || undefined,
+      StartDate: startDate || undefined,
+      EndDate: endDate || undefined,
+
+    },
   });
 
   return response.data;
