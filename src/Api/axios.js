@@ -2,7 +2,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "http://87.107.2.216:3001",
+  baseURL: "/api",
 });
 
 let pendingRequests = 0;
