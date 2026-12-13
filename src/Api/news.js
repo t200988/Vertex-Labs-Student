@@ -1,8 +1,5 @@
-import axios from "axios";
+import api from "./axios";
 export const getNews = async () => {
-    const response = await axios.get(
-        "/News"
-
-    )
+    const response = await api.get("/News");
     return response.data;
 }

@@ -1,7 +1,7 @@
-import axios from "axios";
+import api from "./axios";
 
 export const getTeacherDetails = async (teacherId) => {
-  const response = await axios.get(
+  const response = await api.get(
     "/Home/GetTeacherDetails",
     {
       params: {
